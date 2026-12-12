@@ -14,14 +14,16 @@
       --line-strong: #cfc9be;
       --accent: #2b5f8a;
       --accent-soft: #eef5fb;
+      --good: #2d6a8e;
+      --good-soft: #edf5fa;
       --best: #1f6f54;
       --best-soft: #ebf7f2;
-      --worst: #a84232;
-      --worst-soft: #fdf0ee;
-      --turing: #5c4b8a;
-      --turing-soft: #f3f0fa;
+      --none: #6b5d52;
+      --none-soft: #f5f1ec;
       --warn: #8c5a18;
       --warn-soft: #fdf6e9;
+      --err: #a84232;
+      --err-soft: #fdf0ee;
       --radius: 14px;
     }
     * { box-sizing: border-box; }
@@ -77,8 +79,44 @@
       font-size: 13px;
       color: var(--muted);
     }
+    .cache-bar {
+      margin-top: 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8f6f1;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cache-bar strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .cache-meter {
+      flex: 1 1 180px;
+      max-width: 260px;
+      height: 6px;
+      background: #e9e4da;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cache-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+    .cache-meter-fill.is-done {
+      background: var(--best);
+    }
     .listener-bar {
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 14px;
       border-top: 1px dashed var(--line);
       display: flex;
@@ -188,7 +226,6 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
-      flex-wrap: wrap;
     }
     .player-label {
       display: inline-flex;
@@ -211,7 +248,43 @@
     }
     .slot-Y { background: #3b6f7a; }
     .slot-Z { background: #6b5b7b; }
-    .seam-btn {
+    .clip-status {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      background: #efece6;
+      color: var(--muted);
+      cursor: default;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .clip-status.is-loading {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #ecd9b5;
+    }
+    .clip-status.is-ready {
+      background: var(--best-soft);
+      color: var(--best);
+      border-color: #c5e2d5;
+    }
+    .clip-status.is-error {
+      background: var(--err-soft);
+      color: var(--err);
+      border-color: #e6beb7;
+      cursor: pointer;
+    }
+    .player-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .play-btn, .seam-btn {
       border: 1px solid var(--line-strong);
       background: #fff;
       color: var(--accent);
@@ -223,9 +296,14 @@
       white-space: nowrap;
       transition: background 0.12s ease, border-color 0.12s ease;
     }
-    .seam-btn:hover {
+    .play-btn:hover, .seam-btn:hover {
       background: var(--accent-soft);
       border-color: var(--accent);
+    }
+    .player.is-playing .play-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
     }
     audio {
       width: 100%;
@@ -238,20 +316,20 @@
       border-top: 1px solid var(--line);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
     .q-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 16px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 9px;
     }
     .q-label {
       font-size: 14px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .q-tag {
@@ -259,10 +337,10 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
+      flex-shrink: 0;
     }
+    .q-good { background: var(--good-soft); color: var(--good); }
     .q-best { background: var(--best-soft); color: var(--best); }
-    .q-worst { background: var(--worst-soft); color: var(--worst); }
-    .q-turing { background: var(--turing-soft); color: var(--turing); }
     .pills {
       display: flex;
       gap: 8px;
@@ -277,7 +355,7 @@
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
-      min-width: 74px;
+      min-width: 78px;
       transition: all 0.12s ease;
     }
     .choice-pill:hover:not(:disabled) {
@@ -288,28 +366,23 @@
       opacity: 0.6;
       cursor: default;
     }
+    .q-row[data-q="good"] .choice-pill.is-picked {
+      background: var(--good);
+      border-color: var(--good);
+      color: #fff;
+      font-weight: 700;
+    }
+    .q-row[data-q="good"] .choice-pill.ghost-pill.is-picked {
+      background: var(--none);
+      border-color: var(--none);
+      color: #fff;
+      font-weight: 700;
+    }
     .q-row[data-q="best"] .choice-pill.is-picked {
       background: var(--best);
       border-color: var(--best);
       color: #fff;
       font-weight: 700;
-    }
-    .q-row[data-q="worst"] .choice-pill.is-picked {
-      background: var(--worst);
-      border-color: var(--worst);
-      color: #fff;
-      font-weight: 700;
-    }
-    .q-row[data-q="human_guess"] .choice-pill.is-picked {
-      background: var(--turing);
-      border-color: var(--turing);
-      color: #fff;
-      font-weight: 700;
-    }
-    .choice-pill.is-opposite {
-      border-style: dashed;
-      color: var(--muted);
-      background: #faf9f6;
     }
     .trial-hint {
       margin-top: 10px;
@@ -432,7 +505,6 @@
       .trial { padding: 16px 15px; }
       h1 { font-size: 20px; }
       .players { grid-template-columns: 1fr; }
-      .q-row { flex-direction: column; align-items: flex-start; }
       .choice-pill { padding: 8px 15px; }
       .btn-primary { width: 100%; }
     }
@@ -443,14 +515,20 @@
     <header class="hero">
       <div class="hero-top">
         <h1>AI 钢琴续写匿名盲听测评（v5 三轨对比）</h1>
-        <span class="build-tag">v5-bws-63e9eb0b</span>
+        <span class="build-tag">v5-eval-a53d1960</span>
       </div>
       <p class="lead">
-        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同，请判断哪段续写最自然、哪段最生硬、哪段最像人类原曲。预计耗时 <strong>3–4 分钟</strong>。
+        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同。只需回答两个轻松问题：<strong>① 哪些片段听起来比较自然（可多选）</strong>，以及 <strong>② 哪一段整体最好听（单选）</strong>。预计耗时 <strong>2–3 分钟</strong>。
       </p>
       <p class="sub-note">
-        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。每段播放器旁提供「从接缝处听」快捷按钮，方便反复对比续写部分。作答会自动暂存于当前浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
+        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。页面已开启<strong>后台逐条内存预缓存</strong>，点击「播放」或「从接缝处听」可优先下载并在缓存后零卡顿瞬跳对比。作答自动暂存于本地浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
       </p>
+      <div class="cache-bar" role="status" aria-live="polite">
+        <span>音频缓存进度：<strong id="cache-progress-text">0/12</strong> <span id="cache-progress-note" class="muted">（后台串行预加载中，点击任意片段可立即优先下载）</span></span>
+        <div class="cache-meter" aria-hidden="true">
+          <div id="cache-meter-fill" class="cache-meter-fill"></div>
+        </div>
+      </div>
       <div class="listener-bar">
         <label for="listener">听者代号（可选）</label>
         <input id="listener" type="text" maxlength="32" placeholder="例如：同学A / 听者01">
@@ -459,245 +537,261 @@
     </header>
 
     <main class="trials-list">
-    <section class="trial" data-trial="t01" data-seam="7.06">
+    <section class="trial" data-trial="t01" data-seam="9.29">
       <div class="trial-head">
         <div>
           <span class="trial-num">第 1/4 题</span>
-          <span class="trial-piece">ff4-fight1</span>
+          <span class="trial-piece">ff4_piano_collections-main_theme</span>
         </div>
         <span class="trial-badge" data-role="badge">未完成</span>
       </div>
-      <div class="trial-meta">前奏 0.0–7.1s 相同，<strong>7.1s 后进入续写</strong>（全长 18.4s · 等响对比）</div>
+      <div class="trial-meta">前奏 0.0–9.3s 相同，<strong>9.3s 后进入续写</strong>（全长 21.7s · 等响对比）</div>
       <div class="players">
-        <div class="player" data-slot="X">
+        <div class="player" data-slot="X" data-clip-key="t01_X">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
-            <button type="button" class="seam-btn" data-trial="t01" data-slot="X" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t01_X" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t01_X.wav" data-trial="t01" data-slot="X"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X">播放</button>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t01_X.wav" data-trial="t01" data-slot="X" data-clip-key="t01_X"></audio>
         </div>
-        <div class="player" data-slot="Y">
+        <div class="player" data-slot="Y" data-clip-key="t01_Y">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
-            <button type="button" class="seam-btn" data-trial="t01" data-slot="Y" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t01_Y" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t01_Y.wav" data-trial="t01" data-slot="Y"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y">播放</button>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t01_Y.wav" data-trial="t01" data-slot="Y" data-clip-key="t01_Y"></audio>
         </div>
-        <div class="player" data-slot="Z">
+        <div class="player" data-slot="Z" data-clip-key="t01_Z">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
-            <button type="button" class="seam-btn" data-trial="t01" data-slot="Z" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t01_Z" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t01_Z.wav" data-trial="t01" data-slot="Z"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z">播放</button>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t01_Z.wav" data-trial="t01" data-slot="Z" data-clip-key="t01_Z"></audio>
         </div>
       </div>
       <div class="questions">
+        <div class="q-row" data-q="good">
+          <div class="q-label"><span class="q-tag q-good">多选</span>哪些片段听起来比较自然、不错？（可多选；如都不满意可选“都不太行”）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t01" data-field="good" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="good" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="good" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t01" data-field="good" data-value="NONE" aria-pressed="false">都不太行</button>
+          </div>
+        </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
             <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
           </div>
         </div>
-        <div class="q-row" data-q="worst">
-          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t01" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t01" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t01" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
-          </div>
-        </div>
-        <div class="q-row" data-q="human_guess">
-          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t01" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t01" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t01" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
-            <button type="button" class="choice-pill ghost-pill" data-trial="t01" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
-          </div>
-        </div>
       </div>
       <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-trial="t02" data-seam="8.00">
+    <section class="trial" data-trial="t02" data-seam="8.47">
       <div class="trial-head">
         <div>
           <span class="trial-num">第 2/4 题</span>
-          <span class="trial-piece">ff8-lfp</span>
+          <span class="trial-piece">waltz_de_choco</span>
         </div>
         <span class="trial-badge" data-role="badge">未完成</span>
       </div>
-      <div class="trial-meta">前奏 0.0–8.0s 相同，<strong>8.0s 后进入续写</strong>（全长 19.2s · 等响对比）</div>
+      <div class="trial-meta">前奏 0.0–8.5s 相同，<strong>8.5s 后进入续写</strong>（全长 21.2s · 等响对比）</div>
       <div class="players">
-        <div class="player" data-slot="X">
+        <div class="player" data-slot="X" data-clip-key="t02_X">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
-            <button type="button" class="seam-btn" data-trial="t02" data-slot="X" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t02_X" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t02_X.wav" data-trial="t02" data-slot="X"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t02" data-slot="X" data-clip-key="t02_X">播放</button>
+            <button type="button" class="seam-btn" data-trial="t02" data-slot="X" data-clip-key="t02_X" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t02_X.wav" data-trial="t02" data-slot="X" data-clip-key="t02_X"></audio>
         </div>
-        <div class="player" data-slot="Y">
+        <div class="player" data-slot="Y" data-clip-key="t02_Y">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
-            <button type="button" class="seam-btn" data-trial="t02" data-slot="Y" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t02_Y" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t02_Y.wav" data-trial="t02" data-slot="Y"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t02" data-slot="Y" data-clip-key="t02_Y">播放</button>
+            <button type="button" class="seam-btn" data-trial="t02" data-slot="Y" data-clip-key="t02_Y" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t02_Y.wav" data-trial="t02" data-slot="Y" data-clip-key="t02_Y"></audio>
         </div>
-        <div class="player" data-slot="Z">
+        <div class="player" data-slot="Z" data-clip-key="t02_Z">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
-            <button type="button" class="seam-btn" data-trial="t02" data-slot="Z" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t02_Z" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t02_Z.wav" data-trial="t02" data-slot="Z"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t02" data-slot="Z" data-clip-key="t02_Z">播放</button>
+            <button type="button" class="seam-btn" data-trial="t02" data-slot="Z" data-clip-key="t02_Z" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t02_Z.wav" data-trial="t02" data-slot="Z" data-clip-key="t02_Z"></audio>
         </div>
       </div>
       <div class="questions">
+        <div class="q-row" data-q="good">
+          <div class="q-label"><span class="q-tag q-good">多选</span>哪些片段听起来比较自然、不错？（可多选；如都不满意可选“都不太行”）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t02" data-field="good" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="good" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="good" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t02" data-field="good" data-value="NONE" aria-pressed="false">都不太行</button>
+          </div>
+        </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
             <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
           </div>
         </div>
-        <div class="q-row" data-q="worst">
-          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t02" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t02" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t02" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
-          </div>
-        </div>
-        <div class="q-row" data-q="human_guess">
-          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t02" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t02" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t02" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
-            <button type="button" class="choice-pill ghost-pill" data-trial="t02" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
-          </div>
-        </div>
       </div>
       <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-trial="t03" data-seam="9.68">
+    <section class="trial" data-trial="t03" data-seam="8.00">
       <div class="trial-head">
         <div>
           <span class="trial-num">第 3/4 题</span>
-          <span class="trial-piece">FF3_Third_Phase_Final_(Piano)</span>
+          <span class="trial-piece">ff8-lfp</span>
         </div>
         <span class="trial-badge" data-role="badge">未完成</span>
       </div>
-      <div class="trial-meta">前奏 0.0–9.7s 相同，<strong>9.7s 后进入续写</strong>（全长 21.3s · 等响对比）</div>
+      <div class="trial-meta">前奏 0.0–8.0s 相同，<strong>8.0s 后进入续写</strong>（全长 20.8s · 等响对比）</div>
       <div class="players">
-        <div class="player" data-slot="X">
+        <div class="player" data-slot="X" data-clip-key="t03_X">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
-            <button type="button" class="seam-btn" data-trial="t03" data-slot="X" data-seam="9.68" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.7s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t03_X" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t03_X.wav" data-trial="t03" data-slot="X"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t03" data-slot="X" data-clip-key="t03_X">播放</button>
+            <button type="button" class="seam-btn" data-trial="t03" data-slot="X" data-clip-key="t03_X" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t03_X.wav" data-trial="t03" data-slot="X" data-clip-key="t03_X"></audio>
         </div>
-        <div class="player" data-slot="Y">
+        <div class="player" data-slot="Y" data-clip-key="t03_Y">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
-            <button type="button" class="seam-btn" data-trial="t03" data-slot="Y" data-seam="9.68" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.7s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t03_Y" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t03_Y.wav" data-trial="t03" data-slot="Y"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t03" data-slot="Y" data-clip-key="t03_Y">播放</button>
+            <button type="button" class="seam-btn" data-trial="t03" data-slot="Y" data-clip-key="t03_Y" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t03_Y.wav" data-trial="t03" data-slot="Y" data-clip-key="t03_Y"></audio>
         </div>
-        <div class="player" data-slot="Z">
+        <div class="player" data-slot="Z" data-clip-key="t03_Z">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
-            <button type="button" class="seam-btn" data-trial="t03" data-slot="Z" data-seam="9.68" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.7s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t03_Z" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t03_Z.wav" data-trial="t03" data-slot="Z"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t03" data-slot="Z" data-clip-key="t03_Z">播放</button>
+            <button type="button" class="seam-btn" data-trial="t03" data-slot="Z" data-clip-key="t03_Z" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t03_Z.wav" data-trial="t03" data-slot="Z" data-clip-key="t03_Z"></audio>
         </div>
       </div>
       <div class="questions">
+        <div class="q-row" data-q="good">
+          <div class="q-label"><span class="q-tag q-good">多选</span>哪些片段听起来比较自然、不错？（可多选；如都不满意可选“都不太行”）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t03" data-field="good" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="good" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="good" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t03" data-field="good" data-value="NONE" aria-pressed="false">都不太行</button>
+          </div>
+        </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
             <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
           </div>
         </div>
-        <div class="q-row" data-q="worst">
-          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t03" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t03" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t03" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
-          </div>
-        </div>
-        <div class="q-row" data-q="human_guess">
-          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t03" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t03" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t03" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
-            <button type="button" class="choice-pill ghost-pill" data-trial="t03" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
-          </div>
-        </div>
       </div>
       <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-trial="t04" data-seam="8.47">
+    <section class="trial" data-trial="t04" data-seam="9.00">
       <div class="trial-head">
         <div>
           <span class="trial-num">第 4/4 题</span>
-          <span class="trial-piece">waltz_de_choco</span>
+          <span class="trial-piece">sandy</span>
         </div>
         <span class="trial-badge" data-role="badge">未完成</span>
       </div>
-      <div class="trial-meta">前奏 0.0–8.5s 相同，<strong>8.5s 后进入续写</strong>（全长 20.1s · 等响对比）</div>
+      <div class="trial-meta">前奏 0.0–9.0s 相同，<strong>9.0s 后进入续写</strong>（全长 22.0s · 等响对比）</div>
       <div class="players">
-        <div class="player" data-slot="X">
+        <div class="player" data-slot="X" data-clip-key="t04_X">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
-            <button type="button" class="seam-btn" data-trial="t04" data-slot="X" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t04_X" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t04_X.wav" data-trial="t04" data-slot="X"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t04" data-slot="X" data-clip-key="t04_X">播放</button>
+            <button type="button" class="seam-btn" data-trial="t04" data-slot="X" data-clip-key="t04_X" data-seam="9.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.0s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t04_X.wav" data-trial="t04" data-slot="X" data-clip-key="t04_X"></audio>
         </div>
-        <div class="player" data-slot="Y">
+        <div class="player" data-slot="Y" data-clip-key="t04_Y">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
-            <button type="button" class="seam-btn" data-trial="t04" data-slot="Y" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t04_Y" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t04_Y.wav" data-trial="t04" data-slot="Y"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t04" data-slot="Y" data-clip-key="t04_Y">播放</button>
+            <button type="button" class="seam-btn" data-trial="t04" data-slot="Y" data-clip-key="t04_Y" data-seam="9.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.0s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t04_Y.wav" data-trial="t04" data-slot="Y" data-clip-key="t04_Y"></audio>
         </div>
-        <div class="player" data-slot="Z">
+        <div class="player" data-slot="Z" data-clip-key="t04_Z">
           <div class="player-top">
             <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
-            <button type="button" class="seam-btn" data-trial="t04" data-slot="Z" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+            <button type="button" class="clip-status is-idle" data-role="clip-status" data-clip-key="t04_Z" title="音频缓存状态">待加载</button>
           </div>
-          <audio controls preload="metadata" src="clips/t04_Z.wav" data-trial="t04" data-slot="Z"></audio>
+          <div class="player-actions">
+            <button type="button" class="play-btn" data-trial="t04" data-slot="Z" data-clip-key="t04_Z">播放</button>
+            <button type="button" class="seam-btn" data-trial="t04" data-slot="Z" data-clip-key="t04_Z" data-seam="9.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.0s)</button>
+          </div>
+          <audio controls preload="none" data-src="clips/t04_Z.wav" data-trial="t04" data-slot="Z" data-clip-key="t04_Z"></audio>
         </div>
       </div>
       <div class="questions">
+        <div class="q-row" data-q="good">
+          <div class="q-label"><span class="q-tag q-good">多选</span>哪些片段听起来比较自然、不错？（可多选；如都不满意可选“都不太行”）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t04" data-field="good" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="good" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="good" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t04" data-field="good" data-value="NONE" aria-pressed="false">都不太行</button>
+          </div>
+        </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
             <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
-          </div>
-        </div>
-        <div class="q-row" data-q="worst">
-          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t04" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t04" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t04" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
-          </div>
-        </div>
-        <div class="q-row" data-q="human_guess">
-          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
-          <div class="pills">
-            <button type="button" class="choice-pill" data-trial="t04" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
-            <button type="button" class="choice-pill" data-trial="t04" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
-            <button type="button" class="choice-pill" data-trial="t04" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
-            <button type="button" class="choice-pill ghost-pill" data-trial="t04" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
           </div>
         </div>
       </div>
@@ -727,26 +821,32 @@
 
   <script>
     const PAGE = "v5_bws";
-    const PROTOCOL = "3-track-bws-turing";
-    const BUILD = "v5-bws-63e9eb0b";
-    const TRIALS = [{"trial": "t01", "index": 1, "piece": "ff4-fight1", "seam_sec": 7.06, "clip_sec": 18.35}, {"trial": "t02", "index": 2, "piece": "ff8-lfp", "seam_sec": 8.0, "clip_sec": 19.2}, {"trial": "t03", "index": 3, "piece": "FF3_Third_Phase_Final_(Piano)", "seam_sec": 9.68, "clip_sec": 21.29}, {"trial": "t04", "index": 4, "piece": "waltz_de_choco", "seam_sec": 8.47, "clip_sec": 20.12}];
+    const PROTOCOL = "3-track-approval-best";
+    const BUILD = "v5-eval-a53d1960";
+    const TRIALS = [{"trial": "t01", "index": 1, "piece": "ff4_piano_collections-main_theme", "seam_sec": 9.29, "clip_sec": 21.68}, {"trial": "t02", "index": 2, "piece": "waltz_de_choco", "seam_sec": 8.47, "clip_sec": 21.18}, {"trial": "t03", "index": 3, "piece": "ff8-lfp", "seam_sec": 8.0, "clip_sec": 20.8}, {"trial": "t04", "index": 4, "piece": "sandy", "seam_sec": 9.0, "clip_sec": 22.0}];
     const VALID_SLOTS = ['X', 'Y', 'Z'];
-    const VALID_TURING = ['X', 'Y', 'Z', '?'];
     const DRAFT_KEY = PAGE + ':draft:' + BUILD + ':' + location.pathname;
 
     const answers = {};
     for (const t of TRIALS) {
-      answers[t.trial] = { best: null, worst: null, human_guess: null, answered_at: null };
+      answers[t.trial] = { good: [], good_none: false, best: null, answered_at: null };
+    }
+
+    function normalizeGood(list) {
+      if (!Array.isArray(list)) return [];
+      const picked = new Set(list.filter(s => VALID_SLOTS.includes(s)));
+      return VALID_SLOTS.filter(s => picked.has(s));
+    }
+
+    function isGoodAnswered(ans) {
+      if (!ans || !Array.isArray(ans.good) || typeof ans.good_none !== 'boolean') return false;
+      const clean = normalizeGood(ans.good);
+      if (clean.length !== ans.good.length) return false;
+      return ans.good_none ? clean.length === 0 : clean.length > 0;
     }
 
     function isTrialComplete(ans) {
-      return Boolean(
-        ans &&
-        VALID_SLOTS.includes(ans.best) &&
-        VALID_SLOTS.includes(ans.worst) &&
-        ans.best !== ans.worst &&
-        VALID_TURING.includes(ans.human_guess)
-      );
+      return Boolean(ans && isGoodAnswered(ans) && VALID_SLOTS.includes(ans.best));
     }
 
     function saveDraft() {
@@ -771,19 +871,27 @@
           for (const t of TRIALS) {
             const saved = parsed.answers[t.trial];
             if (!saved || typeof saved !== 'object') continue;
+            const good = normalizeGood(saved.good);
+            const goodNone = good.length === 0 && saved.good_none === true;
             const best = VALID_SLOTS.includes(saved.best) ? saved.best : null;
-            let worst = VALID_SLOTS.includes(saved.worst) ? saved.worst : null;
-            if (best && worst && best === worst) worst = null;
-            const human = VALID_TURING.includes(saved.human_guess) ? saved.human_guess : null;
             answers[t.trial] = {
+              good: good,
+              good_none: goodNone,
               best: best,
-              worst: worst,
-              human_guess: human,
               answered_at: typeof saved.answered_at === 'string' ? saved.answered_at : null,
             };
           }
         }
       } catch (e) {}
+    }
+
+    function setTrialHint(tid, hintText) {
+      const section = document.querySelector('.trial[data-trial="' + tid + '"]');
+      if (!section) return;
+      const hintEl = section.querySelector('[data-role="hint"]');
+      if (hintEl && typeof hintText === 'string') {
+        hintEl.textContent = hintText;
+      }
     }
 
     function renderTrial(tid, hintText) {
@@ -793,28 +901,21 @@
       section.querySelectorAll('.choice-pill').forEach(btn => {
         const field = btn.dataset.field;
         const val = btn.dataset.value;
-        const picked = ans[field] === val;
+        let picked = false;
+        if (field === 'good') {
+          picked = val === 'NONE' ? ans.good_none === true : ans.good.includes(val);
+        } else if (field === 'best') {
+          picked = ans.best === val;
+        }
         btn.classList.toggle('is-picked', picked);
         btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
-        const oppositeConflict =
-          (field === 'best' && ans.worst === val) ||
-          (field === 'worst' && ans.best === val);
-        btn.classList.toggle('is-opposite', oppositeConflict);
-        if (oppositeConflict) {
-          btn.title = field === 'best'
-            ? '当前已选为「最差」，点击将改选为「最佳」并清除冲突项'
-            : '当前已选为「最佳」，点击将改选为「最差」并清除冲突项';
-        } else {
-          btn.removeAttribute('title');
-        }
       });
       const done = isTrialComplete(ans);
       section.classList.toggle('is-complete', done);
       const badge = section.querySelector('[data-role="badge"]');
       if (badge) badge.textContent = done ? '已完成 ✓' : '未完成';
-      const hintEl = section.querySelector('[data-role="hint"]');
-      if (hintEl && typeof hintText === 'string') {
-        hintEl.textContent = hintText;
+      if (typeof hintText === 'string') {
+        setTrialHint(tid, hintText);
       }
     }
 
@@ -832,20 +933,24 @@
       const ans = answers[tid];
       if (!ans) return;
       let hint = '';
-      if (field === 'best') {
-        ans.best = val;
-        if (ans.worst === val) {
-          ans.worst = null;
-          hint = '最佳与最差不能为同一片段：已自动清除「最差」中的片段 ' + val + '，请重新选择最差片段。';
+      if (field === 'good') {
+        if (val === 'NONE') {
+          ans.good_none = !ans.good_none;
+          if (ans.good_none) {
+            ans.good = [];
+          }
+        } else if (VALID_SLOTS.includes(val)) {
+          ans.good_none = false;
+          if (ans.good.includes(val)) {
+            ans.good = ans.good.filter(s => s !== val);
+          } else {
+            ans.good = normalizeGood(ans.good.concat([val]));
+          }
         }
-      } else if (field === 'worst') {
-        ans.worst = val;
-        if (ans.best === val) {
-          ans.best = null;
-          hint = '最佳与最差不能为同一片段：已自动清除「最佳」中的片段 ' + val + '，请重新选择最佳片段。';
+      } else if (field === 'best') {
+        if (VALID_SLOTS.includes(val)) {
+          ans.best = val;
         }
-      } else if (field === 'human_guess') {
-        ans.human_guess = val;
       }
       ans.answered_at = new Date().toISOString();
       renderTrial(tid, hint);
@@ -857,12 +962,14 @@
       const listener = (document.getElementById('listener').value || '').trim();
       const rows = TRIALS.map(t => {
         const ans = answers[t.trial] || {};
+        const good = normalizeGood(ans.good);
+        const goodNone = good.length === 0 && ans.good_none === true;
         return {
           trial: t.trial,
           piece: t.piece,
-          best: ans.best || null,
-          worst: ans.worst || null,
-          human_guess: ans.human_guess || null,
+          good: good,
+          good_none: goodNone,
+          best: VALID_SLOTS.includes(ans.best) ? ans.best : null,
           answered_at: ans.answered_at || null,
         };
       });
@@ -911,6 +1018,250 @@
       }
     }
 
+    // Strictly serial in-memory Blob preloading queue with user-priority preemption.
+    class AudioClipCache {
+      constructor(audios) {
+        this.entries = new Map();
+        this.order = [];
+        this.queue = [];
+        this.activeKey = null;
+        this.activeController = null;
+        this.activeIsPriority = false;
+        this.pendingAction = null; // { key, seekTo }
+        this.total = audios.length;
+
+        audios.forEach(audio => {
+          const key = audio.dataset.clipKey;
+          const url = audio.dataset.src;
+          const trial = audio.dataset.trial;
+          const slot = audio.dataset.slot;
+          const card = audio.closest('.player');
+          const statusBtn = card ? card.querySelector('[data-role="clip-status"]') : null;
+          const playBtn = card ? card.querySelector('.play-btn') : null;
+          this.entries.set(key, {
+            key: key,
+            url: url,
+            trial: trial,
+            slot: slot,
+            audio: audio,
+            card: card,
+            statusBtn: statusBtn,
+            playBtn: playBtn,
+            state: 'idle', // idle | loading | ready | error
+            objectUrl: null,
+          });
+          this.order.push(key);
+          this.queue.push(key);
+        });
+        this.updateGlobalProgress();
+      }
+
+      pauseOthers(exceptAudio) {
+        this.entries.forEach(entry => {
+          if (entry.audio !== exceptAudio && !entry.audio.paused) {
+            entry.audio.pause();
+          }
+        });
+      }
+
+      setEntryState(entry, state) {
+        entry.state = state;
+        if (entry.statusBtn) {
+          entry.statusBtn.classList.remove('is-idle', 'is-loading', 'is-ready', 'is-error');
+          entry.statusBtn.classList.add('is-' + state);
+          if (state === 'idle') entry.statusBtn.textContent = '待加载';
+          else if (state === 'loading') entry.statusBtn.textContent = '加载中…';
+          else if (state === 'ready') entry.statusBtn.textContent = '已就绪';
+          else if (state === 'error') entry.statusBtn.textContent = '点击重试';
+        }
+        this.updateGlobalProgress();
+      }
+
+      updateGlobalProgress() {
+        let readyCount = 0;
+        this.entries.forEach(entry => {
+          if (entry.state === 'ready') readyCount += 1;
+        });
+        const textEl = document.getElementById('cache-progress-text');
+        const noteEl = document.getElementById('cache-progress-note');
+        const fillEl = document.getElementById('cache-meter-fill');
+        if (textEl) textEl.textContent = readyCount + '/' + this.total;
+        if (fillEl) {
+          const pct = this.total > 0 ? Math.round((readyCount / this.total) * 100) : 0;
+          fillEl.style.width = pct + '%';
+          fillEl.classList.toggle('is-done', readyCount === this.total && this.total > 0);
+        }
+        if (noteEl) {
+          noteEl.textContent = readyCount === this.total && this.total > 0
+            ? '（全部音频已缓存在内存，切换与跳转零卡顿）'
+            : '（后台串行预加载中，点击任意片段可立即优先下载）';
+        }
+      }
+
+      playReadyEntry(entry, seekTo) {
+        const audio = entry.audio;
+        this.pauseOthers(audio);
+        const startPlayback = () => {
+          if (typeof seekTo === 'number' && !Number.isNaN(seekTo)) {
+            try {
+              audio.currentTime = Math.max(0, seekTo);
+            } catch (e) {}
+          }
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {});
+          }
+        };
+        if (audio.readyState >= 1) {
+          startPlayback();
+        } else {
+          audio.addEventListener('loadedmetadata', startPlayback, { once: true });
+          audio.load();
+        }
+      }
+
+      requestPlay(key, seekTo) {
+        const entry = this.entries.get(key);
+        if (!entry) return;
+        this.pauseOthers(entry.audio);
+
+        if (entry.state === 'ready') {
+          this.pendingAction = null;
+          setTrialHint(entry.trial, '');
+          this.playReadyEntry(entry, seekTo);
+          return;
+        }
+
+        this.pendingAction = { key: key, seekTo: seekTo };
+        setTrialHint(entry.trial, '正在优先加载片段 ' + entry.slot + '，完成后将自动播放…');
+        this.prioritize(key);
+      }
+
+      retryClip(key) {
+        const entry = this.entries.get(key);
+        if (!entry || entry.state === 'ready') return;
+        setTrialHint(entry.trial, '正在重试下载片段 ' + entry.slot + '…');
+        this.prioritize(key);
+      }
+
+      prioritize(key) {
+        const entry = this.entries.get(key);
+        if (!entry || entry.state === 'ready') return;
+
+        // If already downloading this exact clip, just mark it high priority.
+        if (this.activeKey === key) {
+          this.activeIsPriority = true;
+          return;
+        }
+
+        // Move key to the very front of the serial queue.
+        this.queue = this.queue.filter(k => k !== key);
+        this.queue.unshift(key);
+
+        // Preempt any in-flight download so we strictly keep <= 1 concurrent fetch
+        // and immediately give full bandwidth to the user-requested clip.
+        if (this.activeKey && this.activeController) {
+          const preemptedKey = this.activeKey;
+          if (!this.queue.includes(preemptedKey)) {
+            this.queue.push(preemptedKey);
+          }
+          this.activeController.abort();
+        } else {
+          this.pump();
+        }
+      }
+
+      startBackground() {
+        this.pump();
+      }
+
+      async fetchWithRetry(url, signal) {
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          if (signal.aborted) {
+            const abortErr = new Error('aborted');
+            abortErr.name = 'AbortError';
+            throw abortErr;
+          }
+          try {
+            const resp = await fetch(url, { cache: 'force-cache', signal: signal });
+            if (!resp.ok) throw new Error('http_' + resp.status);
+            return await resp.blob();
+          } catch (err) {
+            if (err && err.name === 'AbortError') throw err;
+            lastErr = err;
+            if (attempt === 0) {
+              await new Promise(resolve => setTimeout(resolve, 600));
+            }
+          }
+        }
+        throw lastErr || new Error('download_failed');
+      }
+
+      async pump() {
+        if (this.activeKey) return;
+        while (this.queue.length > 0) {
+          const key = this.queue.shift();
+          const entry = this.entries.get(key);
+          if (!entry || entry.state === 'ready') continue;
+
+          const controller = new AbortController();
+          this.activeKey = key;
+          this.activeController = controller;
+          this.activeIsPriority = Boolean(this.pendingAction && this.pendingAction.key === key);
+          this.setEntryState(entry, 'loading');
+
+          try {
+            const blob = await this.fetchWithRetry(entry.url, controller.signal);
+            const objectUrl = URL.createObjectURL(blob);
+            if (entry.objectUrl) {
+              URL.revokeObjectURL(entry.objectUrl);
+            }
+            entry.objectUrl = objectUrl;
+            entry.audio.src = objectUrl;
+            entry.audio.load();
+            this.setEntryState(entry, 'ready');
+
+            if (this.pendingAction && this.pendingAction.key === key) {
+              const action = this.pendingAction;
+              this.pendingAction = null;
+              setTrialHint(entry.trial, '');
+              this.playReadyEntry(entry, action.seekTo);
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              this.setEntryState(entry, 'idle');
+            } else {
+              this.setEntryState(entry, 'error');
+              if (this.pendingAction && this.pendingAction.key === key) {
+                this.pendingAction = null;
+                setTrialHint(
+                  entry.trial,
+                  '片段 ' + entry.slot + ' 加载失败，请点击右上角「点击重试」重新下载。'
+                );
+              }
+            }
+          } finally {
+            this.activeKey = null;
+            this.activeController = null;
+            this.activeIsPriority = false;
+          }
+        }
+      }
+
+      dispose() {
+        if (this.activeController) {
+          try { this.activeController.abort(); } catch (e) {}
+        }
+        this.entries.forEach(entry => {
+          if (entry.objectUrl) {
+            URL.revokeObjectURL(entry.objectUrl);
+            entry.objectUrl = null;
+          }
+        });
+      }
+    }
+
     // Wire choice pills
     document.querySelectorAll('.choice-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -918,53 +1269,74 @@
       });
     });
 
-    // Wire audio mutual pause & playing highlight
+    // Initialize serial Blob cache and audio UI bindings
     const allAudios = Array.from(document.querySelectorAll('audio'));
+    const clipCache = new AudioClipCache(allAudios);
+    window.AudioClipCache = AudioClipCache;
+    window.clipCache = clipCache;
+
     allAudios.forEach(player => {
+      const key = player.dataset.clipKey;
       const card = player.closest('.player');
+      const playBtn = card ? card.querySelector('.play-btn') : null;
+
+      player.addEventListener('pointerdown', () => {
+        const entry = clipCache.entries.get(key);
+        if (entry && entry.state !== 'ready') {
+          clipCache.requestPlay(key, null);
+        }
+      });
       player.addEventListener('play', () => {
-        allAudios.forEach(other => {
-          if (other !== player && !other.paused) other.pause();
-        });
+        clipCache.pauseOthers(player);
         if (card) card.classList.add('is-playing');
+        if (playBtn) playBtn.textContent = '暂停';
       });
       player.addEventListener('pause', () => {
         if (card) card.classList.remove('is-playing');
+        if (playBtn) playBtn.textContent = '播放';
       });
       player.addEventListener('ended', () => {
         if (card) card.classList.remove('is-playing');
+        if (playBtn) playBtn.textContent = '播放';
       });
     });
 
-    // Wire "从接缝处听" jump-and-play buttons
-    document.querySelectorAll('.seam-btn').forEach(btn => {
+    document.querySelectorAll('.play-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const tid = btn.dataset.trial;
-        const slot = btn.dataset.slot;
-        const seamSec = parseFloat(btn.dataset.seam || '0');
-        const target = Math.max(0, seamSec - 1.5);
-        const audio = document.querySelector('audio[data-trial="' + tid + '"][data-slot="' + slot + '"]');
-        if (!audio) return;
-        allAudios.forEach(other => {
-          if (other !== audio && !other.paused) other.pause();
-        });
-        const seekAndPlay = () => {
-          try {
-            audio.currentTime = target;
-          } catch (e) {}
-          const playPromise = audio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {});
-          }
-        };
-        if (audio.readyState >= 1) {
-          seekAndPlay();
+        const key = btn.dataset.clipKey;
+        const entry = clipCache.entries.get(key);
+        if (!entry) return;
+        if (entry.state === 'ready' && !entry.audio.paused) {
+          entry.audio.pause();
         } else {
-          audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
-          audio.load();
+          clipCache.requestPlay(key, null);
         }
       });
     });
+
+    document.querySelectorAll('.seam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.clipKey;
+        const seamSec = parseFloat(btn.dataset.seam || '0');
+        const target = Math.max(0, seamSec - 1.5);
+        clipCache.requestPlay(key, target);
+      });
+    });
+
+    document.querySelectorAll('[data-role="clip-status"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.clipKey;
+        const entry = clipCache.entries.get(key);
+        if (!entry) return;
+        if (entry.state === 'error') {
+          clipCache.retryClip(key);
+        } else if (entry.state === 'idle') {
+          clipCache.prioritize(key);
+        }
+      });
+    });
+
+    window.addEventListener('beforeunload', () => clipCache.dispose());
 
     document.getElementById('listener').addEventListener('input', saveDraft);
     document.getElementById('export-json').addEventListener('click', exportJson);
@@ -975,6 +1347,7 @@
       renderTrial(t.trial, '');
     }
     updateProgress();
+    clipCache.startBackground();
   </script>
   <script src="submission.js" defer></script>
 </body>

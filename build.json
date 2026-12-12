@@ -1,8 +1,8 @@
 {
-  "build": "v5-bws-63e9eb0b",
-  "build_id": "v5-bws-63e9eb0b",
+  "build": "v5-eval-a53d1960",
+  "build_id": "v5-eval-a53d1960",
   "page": "v5_bws",
-  "protocol": "3-track-bws-turing",
+  "protocol": "3-track-approval-best",
   "trials": 4,
   "tracks_per_trial": 3,
   "sample_rate": 22050

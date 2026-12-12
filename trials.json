@@ -1,7 +1,7 @@
 {
-  "build": "v5-bws-63e9eb0b",
+  "build": "v5-eval-a53d1960",
   "page": "v5_bws",
-  "protocol": "3-track-bws-turing",
+  "protocol": "3-track-approval-best",
   "slots": [
     "X",
     "Y",
@@ -11,9 +11,9 @@
     {
       "trial": "t01",
       "index": 1,
-      "piece": "ff4-fight1",
-      "seam_sec": 7.06,
-      "clip_sec": 18.35,
+      "piece": "ff4_piano_collections-main_theme",
+      "seam_sec": 9.29,
+      "clip_sec": 21.68,
       "clips": {
         "X": "clips/t01_X.wav",
         "Y": "clips/t01_Y.wav",
@@ -23,9 +23,9 @@
     {
       "trial": "t02",
       "index": 2,
-      "piece": "ff8-lfp",
-      "seam_sec": 8.0,
-      "clip_sec": 19.2,
+      "piece": "waltz_de_choco",
+      "seam_sec": 8.47,
+      "clip_sec": 21.18,
       "clips": {
         "X": "clips/t02_X.wav",
         "Y": "clips/t02_Y.wav",
@@ -35,9 +35,9 @@
     {
       "trial": "t03",
       "index": 3,
-      "piece": "FF3_Third_Phase_Final_(Piano)",
-      "seam_sec": 9.68,
-      "clip_sec": 21.29,
+      "piece": "ff8-lfp",
+      "seam_sec": 8.0,
+      "clip_sec": 20.8,
       "clips": {
         "X": "clips/t03_X.wav",
         "Y": "clips/t03_Y.wav",
@@ -47,9 +47,9 @@
     {
       "trial": "t04",
       "index": 4,
-      "piece": "waltz_de_choco",
-      "seam_sec": 8.47,
-      "clip_sec": 20.12,
+      "piece": "sandy",
+      "seam_sec": 9.0,
+      "clip_sec": 22.0,
       "clips": {
         "X": "clips/t04_X.wav",
         "Y": "clips/t04_Y.wav",

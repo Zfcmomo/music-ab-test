@@ -1,15 +1,12 @@
-/* Result transport for 3-track BWS + Turing blind listening site.
+/* Result transport for 3-track approval + best blind listening site.
  * Reads PAGE, BUILD, and resultData() from index.html.
  *
- * Supports two backends configured in submission-config.json:
+ * Backend configured in submission-config.json:
  *   {"mode": "obs", "bucket_url": "https://<bucket>.obs.../ab"}
  *       -> PUT JSON to ${bucket_url}/${BUILD}/${safeName(listener)}-${submission_id}.json
- *   {"mode": "api", "endpoint": "https://.../api/submit"}
- *       -> POST JSON expecting {ok: true, submission_id}
  */
 (() => {
   const VALID_SLOTS = ['X', 'Y', 'Z'];
-  const VALID_TURING = ['X', 'Y', 'Z', '?'];
 
   const button = document.getElementById('submit-results');
   const status = document.getElementById('submit-status');
@@ -64,13 +61,24 @@
     return (value || 'anon').replace(/[^0-9A-Za-z\u4e00-\u9fa5_-]/g, '_').slice(0, 32) || 'anon';
   }
 
+  function isGoodValid(row) {
+    if (!row || !Array.isArray(row.good) || typeof row.good_none !== 'boolean') return false;
+    const seen = new Set();
+    for (const s of row.good) {
+      if (!VALID_SLOTS.includes(s) || seen.has(s)) return false;
+      seen.add(s);
+    }
+    if (row.good_none) {
+      return row.good.length === 0;
+    }
+    return row.good.length > 0;
+  }
+
   function isTrialValid(row) {
     return Boolean(
       row &&
-      VALID_SLOTS.includes(row.best) &&
-      VALID_SLOTS.includes(row.worst) &&
-      row.best !== row.worst &&
-      VALID_TURING.includes(row.human_guess)
+      isGoodValid(row) &&
+      VALID_SLOTS.includes(row.best)
     );
   }
 
@@ -122,7 +130,7 @@
       } else if (!complete) {
         const doneCount = rows.filter(isTrialValid).length;
         button.textContent = '提交结果';
-        status.textContent = '请先完成全部 ' + rows.length + ' 题的三项选择（当前已完成 ' +
+        status.textContent = '请先完成全部 ' + rows.length + ' 题的两项选择（当前已完成 ' +
           doneCount + ' / ' + rows.length + ' 题）。';
       } else if (!transport) {
         button.textContent = '提交结果';
