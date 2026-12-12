@@ -521,14 +521,9 @@
         每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同。只需回答两个轻松问题：<strong>① 哪些片段听起来比较自然（可多选）</strong>，以及 <strong>② 哪一段整体最好听（单选）</strong>。预计耗时 <strong>2–3 分钟</strong>。
       </p>
       <p class="sub-note">
-        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。页面已开启<strong>后台逐条内存预缓存</strong>，点击「播放」或「从接缝处听」可优先下载并在缓存后零卡顿瞬跳对比。作答自动暂存于本地浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
+        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。音频采用<strong>流式加载</strong>：点击「播放」或「从接缝处听」即刻开始出声，边下边播，未点击的片段不会消耗流量。作答自动暂存于本地浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
       </p>
-      <div class="cache-bar" role="status" aria-live="polite">
-        <span>音频缓存进度：<strong id="cache-progress-text">0/12</strong> <span id="cache-progress-note" class="muted">（后台串行预加载中，点击任意片段可立即优先下载）</span></span>
-        <div class="cache-meter" aria-hidden="true">
-          <div id="cache-meter-fill" class="cache-meter-fill"></div>
-        </div>
-      </div>
+      <p class="sub-note muted">流式播放：无需等待整段下载，点击即可试听；如需对比接缝，可直接用「从接缝处听」跳转。</p>
       <div class="listener-bar">
         <label for="listener">听者代号（可选）</label>
         <input id="listener" type="text" maxlength="32" placeholder="例如：同学A / 听者01">
@@ -556,7 +551,7 @@
             <button type="button" class="play-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X">播放</button>
             <button type="button" class="seam-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t01_X.wav" data-trial="t01" data-slot="X" data-clip-key="t01_X"></audio>
+          <audio controls preload="metadata" src="clips/t01_X.wav" data-trial="t01" data-slot="X" data-clip-key="t01_X"></audio>
         </div>
         <div class="player" data-slot="Y" data-clip-key="t01_Y">
           <div class="player-top">
@@ -567,7 +562,7 @@
             <button type="button" class="play-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y">播放</button>
             <button type="button" class="seam-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t01_Y.wav" data-trial="t01" data-slot="Y" data-clip-key="t01_Y"></audio>
+          <audio controls preload="metadata" src="clips/t01_Y.wav" data-trial="t01" data-slot="Y" data-clip-key="t01_Y"></audio>
         </div>
         <div class="player" data-slot="Z" data-clip-key="t01_Z">
           <div class="player-top">
@@ -578,7 +573,7 @@
             <button type="button" class="play-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z">播放</button>
             <button type="button" class="seam-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t01_Z.wav" data-trial="t01" data-slot="Z" data-clip-key="t01_Z"></audio>
+          <audio controls preload="metadata" src="clips/t01_Z.wav" data-trial="t01" data-slot="Z" data-clip-key="t01_Z"></audio>
         </div>
       </div>
       <div class="questions">
@@ -621,7 +616,7 @@
             <button type="button" class="play-btn" data-trial="t02" data-slot="X" data-clip-key="t02_X">播放</button>
             <button type="button" class="seam-btn" data-trial="t02" data-slot="X" data-clip-key="t02_X" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t02_X.wav" data-trial="t02" data-slot="X" data-clip-key="t02_X"></audio>
+          <audio controls preload="metadata" src="clips/t02_X.wav" data-trial="t02" data-slot="X" data-clip-key="t02_X"></audio>
         </div>
         <div class="player" data-slot="Y" data-clip-key="t02_Y">
           <div class="player-top">
@@ -632,7 +627,7 @@
             <button type="button" class="play-btn" data-trial="t02" data-slot="Y" data-clip-key="t02_Y">播放</button>
             <button type="button" class="seam-btn" data-trial="t02" data-slot="Y" data-clip-key="t02_Y" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t02_Y.wav" data-trial="t02" data-slot="Y" data-clip-key="t02_Y"></audio>
+          <audio controls preload="metadata" src="clips/t02_Y.wav" data-trial="t02" data-slot="Y" data-clip-key="t02_Y"></audio>
         </div>
         <div class="player" data-slot="Z" data-clip-key="t02_Z">
           <div class="player-top">
@@ -643,7 +638,7 @@
             <button type="button" class="play-btn" data-trial="t02" data-slot="Z" data-clip-key="t02_Z">播放</button>
             <button type="button" class="seam-btn" data-trial="t02" data-slot="Z" data-clip-key="t02_Z" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t02_Z.wav" data-trial="t02" data-slot="Z" data-clip-key="t02_Z"></audio>
+          <audio controls preload="metadata" src="clips/t02_Z.wav" data-trial="t02" data-slot="Z" data-clip-key="t02_Z"></audio>
         </div>
       </div>
       <div class="questions">
@@ -686,7 +681,7 @@
             <button type="button" class="play-btn" data-trial="t03" data-slot="X" data-clip-key="t03_X">播放</button>
             <button type="button" class="seam-btn" data-trial="t03" data-slot="X" data-clip-key="t03_X" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t03_X.wav" data-trial="t03" data-slot="X" data-clip-key="t03_X"></audio>
+          <audio controls preload="metadata" src="clips/t03_X.wav" data-trial="t03" data-slot="X" data-clip-key="t03_X"></audio>
         </div>
         <div class="player" data-slot="Y" data-clip-key="t03_Y">
           <div class="player-top">
@@ -697,7 +692,7 @@
             <button type="button" class="play-btn" data-trial="t03" data-slot="Y" data-clip-key="t03_Y">播放</button>
             <button type="button" class="seam-btn" data-trial="t03" data-slot="Y" data-clip-key="t03_Y" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t03_Y.wav" data-trial="t03" data-slot="Y" data-clip-key="t03_Y"></audio>
+          <audio controls preload="metadata" src="clips/t03_Y.wav" data-trial="t03" data-slot="Y" data-clip-key="t03_Y"></audio>
         </div>
         <div class="player" data-slot="Z" data-clip-key="t03_Z">
           <div class="player-top">
@@ -708,7 +703,7 @@
             <button type="button" class="play-btn" data-trial="t03" data-slot="Z" data-clip-key="t03_Z">播放</button>
             <button type="button" class="seam-btn" data-trial="t03" data-slot="Z" data-clip-key="t03_Z" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t03_Z.wav" data-trial="t03" data-slot="Z" data-clip-key="t03_Z"></audio>
+          <audio controls preload="metadata" src="clips/t03_Z.wav" data-trial="t03" data-slot="Z" data-clip-key="t03_Z"></audio>
         </div>
       </div>
       <div class="questions">
@@ -751,7 +746,7 @@
             <button type="button" class="play-btn" data-trial="t04" data-slot="X" data-clip-key="t04_X">播放</button>
             <button type="button" class="seam-btn" data-trial="t04" data-slot="X" data-clip-key="t04_X" data-seam="9.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.0s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t04_X.wav" data-trial="t04" data-slot="X" data-clip-key="t04_X"></audio>
+          <audio controls preload="metadata" src="clips/t04_X.wav" data-trial="t04" data-slot="X" data-clip-key="t04_X"></audio>
         </div>
         <div class="player" data-slot="Y" data-clip-key="t04_Y">
           <div class="player-top">
@@ -762,7 +757,7 @@
             <button type="button" class="play-btn" data-trial="t04" data-slot="Y" data-clip-key="t04_Y">播放</button>
             <button type="button" class="seam-btn" data-trial="t04" data-slot="Y" data-clip-key="t04_Y" data-seam="9.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.0s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t04_Y.wav" data-trial="t04" data-slot="Y" data-clip-key="t04_Y"></audio>
+          <audio controls preload="metadata" src="clips/t04_Y.wav" data-trial="t04" data-slot="Y" data-clip-key="t04_Y"></audio>
         </div>
         <div class="player" data-slot="Z" data-clip-key="t04_Z">
           <div class="player-top">
@@ -773,7 +768,7 @@
             <button type="button" class="play-btn" data-trial="t04" data-slot="Z" data-clip-key="t04_Z">播放</button>
             <button type="button" class="seam-btn" data-trial="t04" data-slot="Z" data-clip-key="t04_Z" data-seam="9.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.0s)</button>
           </div>
-          <audio controls preload="none" data-src="clips/t04_Z.wav" data-trial="t04" data-slot="Z" data-clip-key="t04_Z"></audio>
+          <audio controls preload="metadata" src="clips/t04_Z.wav" data-trial="t04" data-slot="Z" data-clip-key="t04_Z"></audio>
         </div>
       </div>
       <div class="questions">
@@ -1269,25 +1264,35 @@
       });
     });
 
-    // Initialize serial Blob cache and audio UI bindings
+    // 流式播放：每个 <audio> 直接用 src，浏览器按需发 Range 请求，点击即播。
+    // 不再整段下载成 Blob，因此慢网下也能立刻出声，且未播放的片段不消耗带宽。
     const allAudios = Array.from(document.querySelectorAll('audio'));
-    const clipCache = new AudioClipCache(allAudios);
-    window.AudioClipCache = AudioClipCache;
-    window.clipCache = clipCache;
+
+    function pauseOthers(exceptAudio) {
+      allAudios.forEach(a => {
+        if (a !== exceptAudio && !a.paused) a.pause();
+      });
+    }
+
+    function startAudio(audio, seekTo) {
+      pauseOthers(audio);
+      if (typeof seekTo === 'number' && !Number.isNaN(seekTo)) {
+        const applySeek = () => {
+          try { audio.currentTime = Math.max(0, seekTo); } catch (e) {}
+        };
+        if (audio.readyState >= 1) applySeek();
+        else audio.addEventListener('loadedmetadata', applySeek, { once: true });
+      }
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
 
     allAudios.forEach(player => {
-      const key = player.dataset.clipKey;
       const card = player.closest('.player');
       const playBtn = card ? card.querySelector('.play-btn') : null;
 
-      player.addEventListener('pointerdown', () => {
-        const entry = clipCache.entries.get(key);
-        if (entry && entry.state !== 'ready') {
-          clipCache.requestPlay(key, null);
-        }
-      });
       player.addEventListener('play', () => {
-        clipCache.pauseOthers(player);
+        pauseOthers(player);
         if (card) card.classList.add('is-playing');
         if (playBtn) playBtn.textContent = '暂停';
       });
@@ -1301,42 +1306,27 @@
       });
     });
 
+    const audioByKey = new Map(allAudios.map(a => [a.dataset.clipKey, a]));
+    // 流式播放不再有“待加载/已就绪”缓存态，隐藏旧的缓存状态徽标
+    document.querySelectorAll('[data-role="clip-status"]').forEach(b => { b.hidden = true; });
+
     document.querySelectorAll('.play-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.clipKey;
-        const entry = clipCache.entries.get(key);
-        if (!entry) return;
-        if (entry.state === 'ready' && !entry.audio.paused) {
-          entry.audio.pause();
-        } else {
-          clipCache.requestPlay(key, null);
-        }
+        const audio = audioByKey.get(btn.dataset.clipKey);
+        if (!audio) return;
+        if (!audio.paused) audio.pause();
+        else startAudio(audio, null);
       });
     });
 
     document.querySelectorAll('.seam-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.clipKey;
+        const audio = audioByKey.get(btn.dataset.clipKey);
+        if (!audio) return;
         const seamSec = parseFloat(btn.dataset.seam || '0');
-        const target = Math.max(0, seamSec - 1.5);
-        clipCache.requestPlay(key, target);
+        startAudio(audio, Math.max(0, seamSec - 1.5));
       });
     });
-
-    document.querySelectorAll('[data-role="clip-status"]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.clipKey;
-        const entry = clipCache.entries.get(key);
-        if (!entry) return;
-        if (entry.state === 'error') {
-          clipCache.retryClip(key);
-        } else if (entry.state === 'idle') {
-          clipCache.prioritize(key);
-        }
-      });
-    });
-
-    window.addEventListener('beforeunload', () => clipCache.dispose());
 
     document.getElementById('listener').addEventListener('input', saveDraft);
     document.getElementById('export-json').addEventListener('click', exportJson);
@@ -1347,7 +1337,6 @@
       renderTrial(t.trial, '');
     }
     updateProgress();
-    clipCache.startBackground();
   </script>
   <script src="submission.js" defer></script>
 </body>
