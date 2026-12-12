@@ -11,9 +11,9 @@
     {
       "trial": "t01",
       "index": 1,
-      "piece": "ff4_piano_collections-main_theme",
-      "seam_sec": 9.29,
-      "clip_sec": 21.68,
+      "piece": "ff4-fight1",
+      "seam_sec": 7.06,
+      "clip_sec": 19.76,
       "clips": {
         "X": "clips/t01_X.mp3",
         "Y": "clips/t01_Y.mp3",

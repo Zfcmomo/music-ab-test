@@ -532,15 +532,15 @@
     </header>
 
     <main class="trials-list">
-    <section class="trial" data-trial="t01" data-seam="9.29">
+    <section class="trial" data-trial="t01" data-seam="7.06">
       <div class="trial-head">
         <div>
           <span class="trial-num">第 1/4 题</span>
-          <span class="trial-piece">ff4_piano_collections-main_theme</span>
+          <span class="trial-piece">ff4-fight1</span>
         </div>
         <span class="trial-badge" data-role="badge">未完成</span>
       </div>
-      <div class="trial-meta">前奏 0.0–9.3s 相同，<strong>9.3s 后进入续写</strong>（全长 21.7s · 等响对比）</div>
+      <div class="trial-meta">前奏 0.0–7.1s 相同，<strong>7.1s 后进入续写</strong>（全长 19.8s · 等响对比）</div>
       <div class="players">
         <div class="player" data-slot="X" data-clip-key="t01_X">
           <div class="player-top">
@@ -549,7 +549,7 @@
           </div>
           <div class="player-actions">
             <button type="button" class="play-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X">播放</button>
-            <button type="button" class="seam-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="X" data-clip-key="t01_X" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
           </div>
           <audio controls preload="metadata" src="clips/t01_X.mp3" data-trial="t01" data-slot="X" data-clip-key="t01_X"></audio>
         </div>
@@ -560,7 +560,7 @@
           </div>
           <div class="player-actions">
             <button type="button" class="play-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y">播放</button>
-            <button type="button" class="seam-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="Y" data-clip-key="t01_Y" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
           </div>
           <audio controls preload="metadata" src="clips/t01_Y.mp3" data-trial="t01" data-slot="Y" data-clip-key="t01_Y"></audio>
         </div>
@@ -571,7 +571,7 @@
           </div>
           <div class="player-actions">
             <button type="button" class="play-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z">播放</button>
-            <button type="button" class="seam-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z" data-seam="9.29" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.3s)</button>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="Z" data-clip-key="t01_Z" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
           </div>
           <audio controls preload="metadata" src="clips/t01_Z.mp3" data-trial="t01" data-slot="Z" data-clip-key="t01_Z"></audio>
         </div>
@@ -1267,6 +1267,8 @@
     // 流式播放：每个 <audio> 直接用 src，浏览器按需发 Range 请求，点击即播。
     // 不再整段下载成 Blob，因此慢网下也能立刻出声，且未播放的片段不消耗带宽。
     const allAudios = Array.from(document.querySelectorAll('audio'));
+    // 记住原始流式地址：预取成功后 src 会被换成 blob: URL
+    allAudios.forEach(a => { a.dataset.streamSrc = a.getAttribute('src'); });
 
     function pauseOthers(exceptAudio) {
       allAudios.forEach(a => {
@@ -1276,15 +1278,30 @@
 
     function startAudio(audio, seekTo) {
       pauseOthers(audio);
-      if (typeof seekTo === 'number' && !Number.isNaN(seekTo)) {
-        const applySeek = () => {
-          try { audio.currentTime = Math.max(0, seekTo); } catch (e) {}
-        };
-        if (audio.readyState >= 1) applySeek();
-        else audio.addEventListener('loadedmetadata', applySeek, { once: true });
+      const play = () => {
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      };
+      if (typeof seekTo !== 'number' || Number.isNaN(seekTo)) {
+        play();
+        return;
       }
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') p.catch(() => {});
+      const target = Math.max(0, seekTo);
+      const seekAndPlay = () => {
+        try { audio.currentTime = target; } catch (e) {}
+        play();
+      };
+      // 只有在“可定位”时才立即跳；否则等 canplay（此时 Range 已建立，跳转才不会被忽略）
+      if (audio.readyState >= 2 && audio.seekable.length > 0) {
+        seekAndPlay();
+      } else {
+        const onReady = () => seekAndPlay();
+        audio.addEventListener('canplay', onReady, { once: true });
+        setTimeout(() => {
+          audio.removeEventListener('canplay', onReady);
+          if (audio.paused && audio.currentTime === 0) seekAndPlay();
+        }, 4000);
+      }
     }
 
     allAudios.forEach(player => {
@@ -1323,10 +1340,77 @@
       btn.addEventListener('click', () => {
         const audio = audioByKey.get(btn.dataset.clipKey);
         if (!audio) return;
+        // 若该片段已预取到内存，先用本地数据，跳转才不会等
+        const cached = blobUrls.get(btn.dataset.clipKey);
+        if (cached && audio.src !== cached) {
+          audio.src = cached;
+          audio.load();
+        }
         const seamSec = parseFloat(btn.dataset.seam || '0');
         startAudio(audio, Math.max(0, seamSec - 1.5));
       });
     });
+
+    // 按题预取：滚动到某一题时，把该题的 3 个片段真正取到内存（Blob），
+    // 就地把 audio.src 换成 blob: URL。
+    // 为什么不用 preload="auto"：Chrome 对媒体元素的 preload 只是提示，
+    // 实测仍只取文件头（300 字节），跳转时还要临时下载。
+    // 只处理“当前这一题”，不会像早期版本那样一开页就串行拉全部音频。
+    const warmedTrials = new Set();
+    const blobUrls = new Map();
+
+    async function warmTrial(section) {
+      const tid = section.dataset.trial;
+      if (!tid || warmedTrials.has(tid)) return;
+      warmedTrials.add(tid);
+
+      const audios = Array.from(section.querySelectorAll('audio'));
+      const queue = audios.slice();
+      const CONCURRENCY = 3;
+
+      const worker = async () => {
+        while (queue.length) {
+          const audio = queue.shift();
+          const key = audio.dataset.clipKey;
+          if (!key || blobUrls.has(key)) continue;
+          const url = audio.dataset.streamSrc || audio.getAttribute('src');
+          if (!url) continue;
+          try {
+            const resp = await fetch(url, { cache: 'force-cache' });
+            if (!resp.ok) continue;
+            const blob = await resp.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            blobUrls.set(key, blobUrl);
+            // 正在播放或已开始播放的元素不打断；未开始的直接换成本地数据
+            if (audio.paused && audio.currentTime === 0) {
+              audio.src = blobUrl;
+              audio.load();
+            }
+          } catch (e) {
+            // 取不到就保持流式回退，不影响使用
+          }
+        }
+      };
+
+      await Promise.all(
+        Array.from({ length: Math.min(CONCURRENCY, audios.length) }, worker)
+      );
+    }
+
+    const trialSections = Array.from(document.querySelectorAll('section.trial'));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        entries => {
+          entries.forEach(e => {
+            if (e.isIntersecting) warmTrial(e.target);
+          });
+        },
+        { rootMargin: '200px 0px', threshold: 0.01 }
+      );
+      trialSections.forEach(s => io.observe(s));
+    } else {
+      trialSections.forEach(warmTrial);
+    }
 
     document.getElementById('listener').addEventListener('input', saveDraft);
     document.getElementById('export-json').addEventListener('click', exportJson);
