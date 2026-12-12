@@ -1,416 +1,981 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>续写偏好测试（中性）</title>
-<style>
-  :root { --ink:#1f2328; --muted:#6b7280; --line:#e5e7eb; --accent:#2f6fb3; --bg:#fbfaf7; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; line-height:1.6; }
-  .wrap { max-width:900px; margin:0 auto; padding:32px 20px 80px; }
-  h1 { font-size:25px; margin-bottom:4px; }
-  h2 { font-size:18px; margin-top:38px; border-bottom:1px solid var(--line); padding-bottom:6px; }
-  .muted { color:var(--muted); font-size:13px; }
-  .trial { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:16px; }
-  .trial-head { font-weight:600; }
-  .players { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px; }
-  .player { border:1px solid var(--line); border-radius:10px; padding:10px; }
-  .tag { display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:var(--accent); color:#fff; font-size:12px; font-weight:600; }
-  audio { width:100%; margin-top:6px; }
-  .player { min-width:0; }
-  .reveal-table { display:block; overflow-x:auto; }
-  .ask { margin-top:12px; font-weight:600; }
-  .choices { display:flex; gap:10px; margin-top:8px; }
-  button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:8px 18px; font-size:14px; cursor:pointer; }
-  button.picked { border-color:var(--ink); background:#eef1f5; font-weight:600; }
-  button:disabled { opacity:.45; cursor:default; }
-  .hidden { display:none; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-top:16px; }
-  .score { font-size:19px; font-weight:700; }
-  .reveal-table td, .reveal-table th { padding:4px 10px; border-bottom:1px solid var(--line); font-size:13px; }
-  .note { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:16px; font-size:13px; }
-  @media (max-width: 640px) {
-    .wrap { padding:16px 12px 60px; }
-    h1 { font-size:21px; }
-    h2 { font-size:16px; }
-    .players { grid-template-columns:1fr; }
-    .choices { flex-wrap:wrap; }
-  }
-</style></head>
-<body><div class="wrap">
-  <h1>续写偏好测试</h1>
-  <p class="muted">请戴耳机，依次听每题 A、B，再选更自然的一段或「听不出」。共 12 题，建议预留 8–12 分钟。
-  手机请用 Safari、Edge 或 Chrome 打开。作答会暂存在当前浏览器，答完点页底“提交结果”即可发送给组织者，无需分享文件。提交内容包括听者代号、逐题选择和作答时间，请使用代号而非真实姓名。</p>
-  <p class="muted">结果存于华为云 OBS；持有完整结果链接的人可能读取该份答案，请勿填写姓名、手机号等个人信息。</p>
-  <p class="muted">听者代号（可选，会写进导出的结果里）：
-  <input id="listener" placeholder="例如：同学A" style="border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:13px;">
-  <span class="muted">构建 5971fd4f23</span></p>
-  <p class="muted">每组两段音频共享<b>同一段真人前奏</b>，只有续写不同；接缝位置、总时长完全一致。
-  这一轮<b>没有正确答案</b>，选中只表示偏好，全部答完才揭晓方法名。</p>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 钢琴续写匿名盲听测评（v5 三轨对比）</title>
+  <style>
+    :root {
+      --bg: #fcfbf9;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #646c75;
+      --line: #e6e2da;
+      --line-strong: #cfc9be;
+      --accent: #2b5f8a;
+      --accent-soft: #eef5fb;
+      --best: #1f6f54;
+      --best-soft: #ebf7f2;
+      --worst: #a84232;
+      --worst-soft: #fdf0ee;
+      --turing: #5c4b8a;
+      --turing-soft: #f3f0fa;
+      --warn: #8c5a18;
+      --warn-soft: #fdf6e9;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 88px;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px 24px 20px;
+      box-shadow: 0 1px 3px rgba(30, 36, 43, 0.04);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    .build-tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .lead {
+      margin: 12px 0 8px;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .sub-note {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .listener-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+    }
+    .listener-bar label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .listener-bar input {
+      flex: 1 1 200px;
+      max-width: 280px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .listener-bar input:focus {
+      outline: 2px solid rgba(43, 95, 138, 0.25);
+      border-color: var(--accent);
+    }
+    .listener-bar input:disabled {
+      background: #f5f3ef;
+      color: var(--muted);
+    }
+    .trials-list {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .trial {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px 18px;
+      box-shadow: 0 1px 3px rgba(30, 36, 43, 0.04);
+      transition: border-color 0.18s ease;
+    }
+    .trial.is-complete {
+      border-color: #b9d8cb;
+    }
+    .trial-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .trial-num {
+      font-weight: 700;
+      font-size: 17px;
+      margin-right: 10px;
+    }
+    .trial-piece {
+      font-size: 14px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+    .trial-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #f3f1ec;
+      color: var(--muted);
+    }
+    .trial.is-complete .trial-badge {
+      background: var(--best-soft);
+      color: var(--best);
+    }
+    .trial-meta {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .trial-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .players {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .player {
+      background: #faf8f4;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 11px 12px 10px;
+      min-width: 0;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .player.is-playing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .player-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .slot-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+    }
+    .slot-Y { background: #3b6f7a; }
+    .slot-Z { background: #6b5b7b; }
+    .seam-btn {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .seam-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    audio {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+    .questions {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .q-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+    }
+    .q-label {
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .q-best { background: var(--best-soft); color: var(--best); }
+    .q-worst { background: var(--worst-soft); color: var(--worst); }
+    .q-turing { background: var(--turing-soft); color: var(--turing); }
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .choice-pill {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      min-width: 74px;
+      transition: all 0.12s ease;
+    }
+    .choice-pill:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f6f9fc;
+    }
+    .choice-pill:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .q-row[data-q="best"] .choice-pill.is-picked {
+      background: var(--best);
+      border-color: var(--best);
+      color: #fff;
+      font-weight: 700;
+    }
+    .q-row[data-q="worst"] .choice-pill.is-picked {
+      background: var(--worst);
+      border-color: var(--worst);
+      color: #fff;
+      font-weight: 700;
+    }
+    .q-row[data-q="human_guess"] .choice-pill.is-picked {
+      background: var(--turing);
+      border-color: var(--turing);
+      color: #fff;
+      font-weight: 700;
+    }
+    .choice-pill.is-opposite {
+      border-style: dashed;
+      color: var(--muted);
+      background: #faf9f6;
+    }
+    .trial-hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--warn);
+      min-height: 18px;
+    }
+    .submit-card {
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(30, 36, 43, 0.04);
+    }
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #eeeae2;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--best);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .submit-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 46px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #234f73;
+    }
+    .btn-primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .btn-secondary:hover {
+      background: #f5f3ef;
+    }
+    .status-text {
+      margin: 12px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .receipt-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--best-soft);
+      border: 1px solid #b9d8cb;
+      color: var(--best);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .receipt-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+    .muted { color: var(--muted); font-weight: 400; font-size: 12.5px; }
+    .export-msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    #result-text {
+      width: 100%;
+      height: 160px;
+      margin-top: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    @media (max-width: 780px) {
+      .wrap { padding: 16px 12px 64px; }
+      .hero { padding: 18px 16px; }
+      .trial { padding: 16px 15px; }
+      h1 { font-size: 20px; }
+      .players { grid-template-columns: 1fr; }
+      .q-row { flex-direction: column; align-items: flex-start; }
+      .choice-pill { padding: 8px 15px; }
+      .btn-primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-top">
+        <h1>AI 钢琴续写匿名盲听测评（v5 三轨对比）</h1>
+        <span class="build-tag">v5-bws-63e9eb0b</span>
+      </div>
+      <p class="lead">
+        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同，请判断哪段续写最自然、哪段最生硬、哪段最像人类原曲。预计耗时 <strong>3–4 分钟</strong>。
+      </p>
+      <p class="sub-note">
+        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。每段播放器旁提供「从接缝处听」快捷按钮，方便反复对比续写部分。作答会自动暂存于当前浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
+      </p>
+      <div class="listener-bar">
+        <label for="listener">听者代号（可选）</label>
+        <input id="listener" type="text" maxlength="32" placeholder="例如：同学A / 听者01">
+        <span class="muted">留空将记为匿名</span>
+      </div>
+    </header>
 
-  <h2>自由续写 vs 节奏骨架</h2>
-  <p class="muted">共 6 组。每段 = 最多 8 秒前奏（按整小节边界截取，6.9–8.0 秒不等）
-  + 整数个小节的续写（10.3–12.0 秒）。接缝处不插静音；两侧长度、响度增益完全相同。</p>
-  
-    <section class="trial" data-key="s11" data-section="s1">
-      <div class="trial-head">S11 <span class="muted">（0fithos · 前奏 8.0s + 续写 12.0s）</span></div>
+    <main class="trials-list">
+    <section class="trial" data-trial="t01" data-seam="7.06">
+      <div class="trial-head">
+        <div>
+          <span class="trial-num">第 1/4 题</span>
+          <span class="trial-piece">ff4-fight1</span>
+        </div>
+        <span class="trial-badge" data-role="badge">未完成</span>
+      </div>
+      <div class="trial-meta">前奏 0.0–7.1s 相同，<strong>7.1s 后进入续写</strong>（全长 18.4s · 等响对比）</div>
       <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s1_1_L.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s1_1_R.wav"></audio></div>
+        <div class="player" data-slot="X">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="X" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t01_X.wav" data-trial="t01" data-slot="X"></audio>
+        </div>
+        <div class="player" data-slot="Y">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="Y" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t01_Y.wav" data-trial="t01" data-slot="Y"></audio>
+        </div>
+        <div class="player" data-slot="Z">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
+            <button type="button" class="seam-btn" data-trial="t01" data-slot="Z" data-seam="7.06" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (7.1s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t01_Z.wav" data-trial="t01" data-slot="Z"></audio>
+        </div>
       </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s11', 'a', this)">A</button>
-        <button onclick="answer('s11', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s11', '?', this)">听不出</button>
+      <div class="questions">
+        <div class="q-row" data-q="best">
+          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="worst">
+          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t01" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="human_guess">
+          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t01" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t01" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t01" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
+          </div>
+        </div>
       </div>
-      <div class="status muted"></div>
+      <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-key="s12" data-section="s1">
-      <div class="trial-head">S12 <span class="muted">（Eternal_Harvest · 前奏 7.5s + 续写 12.0s）</span></div>
+    <section class="trial" data-trial="t02" data-seam="8.00">
+      <div class="trial-head">
+        <div>
+          <span class="trial-num">第 2/4 题</span>
+          <span class="trial-piece">ff8-lfp</span>
+        </div>
+        <span class="trial-badge" data-role="badge">未完成</span>
+      </div>
+      <div class="trial-meta">前奏 0.0–8.0s 相同，<strong>8.0s 后进入续写</strong>（全长 19.2s · 等响对比）</div>
       <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s1_2_L.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s1_2_R.wav"></audio></div>
+        <div class="player" data-slot="X">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
+            <button type="button" class="seam-btn" data-trial="t02" data-slot="X" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t02_X.wav" data-trial="t02" data-slot="X"></audio>
+        </div>
+        <div class="player" data-slot="Y">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
+            <button type="button" class="seam-btn" data-trial="t02" data-slot="Y" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t02_Y.wav" data-trial="t02" data-slot="Y"></audio>
+        </div>
+        <div class="player" data-slot="Z">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
+            <button type="button" class="seam-btn" data-trial="t02" data-slot="Z" data-seam="8.00" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.0s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t02_Z.wav" data-trial="t02" data-slot="Z"></audio>
+        </div>
       </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s12', 'a', this)">A</button>
-        <button onclick="answer('s12', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s12', '?', this)">听不出</button>
+      <div class="questions">
+        <div class="q-row" data-q="best">
+          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="worst">
+          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t02" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="human_guess">
+          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t02" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t02" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t02" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
+          </div>
+        </div>
       </div>
-      <div class="status muted"></div>
+      <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-key="s13" data-section="s1">
-      <div class="trial-head">S13 <span class="muted">（FF3_Third_Phase_Final_(Piano) · 前奏 8.0s + 续写 11.613s）</span></div>
+    <section class="trial" data-trial="t03" data-seam="9.68">
+      <div class="trial-head">
+        <div>
+          <span class="trial-num">第 3/4 题</span>
+          <span class="trial-piece">FF3_Third_Phase_Final_(Piano)</span>
+        </div>
+        <span class="trial-badge" data-role="badge">未完成</span>
+      </div>
+      <div class="trial-meta">前奏 0.0–9.7s 相同，<strong>9.7s 后进入续写</strong>（全长 21.3s · 等响对比）</div>
       <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s1_3_L.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s1_3_R.wav"></audio></div>
+        <div class="player" data-slot="X">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
+            <button type="button" class="seam-btn" data-trial="t03" data-slot="X" data-seam="9.68" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.7s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t03_X.wav" data-trial="t03" data-slot="X"></audio>
+        </div>
+        <div class="player" data-slot="Y">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
+            <button type="button" class="seam-btn" data-trial="t03" data-slot="Y" data-seam="9.68" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.7s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t03_Y.wav" data-trial="t03" data-slot="Y"></audio>
+        </div>
+        <div class="player" data-slot="Z">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
+            <button type="button" class="seam-btn" data-trial="t03" data-slot="Z" data-seam="9.68" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (9.7s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t03_Z.wav" data-trial="t03" data-slot="Z"></audio>
+        </div>
       </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s13', 'a', this)">A</button>
-        <button onclick="answer('s13', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s13', '?', this)">听不出</button>
+      <div class="questions">
+        <div class="q-row" data-q="best">
+          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="worst">
+          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t03" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="human_guess">
+          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t03" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t03" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t03" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
+          </div>
+        </div>
       </div>
-      <div class="status muted"></div>
+      <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-key="s14" data-section="s1">
-      <div class="trial-head">S14 <span class="muted">（ff4-fight1 · 前奏 7.059s + 续写 11.294s）</span></div>
+    <section class="trial" data-trial="t04" data-seam="8.47">
+      <div class="trial-head">
+        <div>
+          <span class="trial-num">第 4/4 题</span>
+          <span class="trial-piece">waltz_de_choco</span>
+        </div>
+        <span class="trial-badge" data-role="badge">未完成</span>
+      </div>
+      <div class="trial-meta">前奏 0.0–8.5s 相同，<strong>8.5s 后进入续写</strong>（全长 20.1s · 等响对比）</div>
       <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s1_4_R.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s1_4_L.wav"></audio></div>
+        <div class="player" data-slot="X">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-X">X</span><span>片段 X</span></div>
+            <button type="button" class="seam-btn" data-trial="t04" data-slot="X" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t04_X.wav" data-trial="t04" data-slot="X"></audio>
+        </div>
+        <div class="player" data-slot="Y">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Y">Y</span><span>片段 Y</span></div>
+            <button type="button" class="seam-btn" data-trial="t04" data-slot="Y" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t04_Y.wav" data-trial="t04" data-slot="Y"></audio>
+        </div>
+        <div class="player" data-slot="Z">
+          <div class="player-top">
+            <div class="player-label"><span class="slot-badge slot-Z">Z</span><span>片段 Z</span></div>
+            <button type="button" class="seam-btn" data-trial="t04" data-slot="Z" data-seam="8.47" title="跳至接缝前 1.5 秒处播放，方便直接对比续写">从接缝处听 (8.5s)</button>
+          </div>
+          <audio controls preload="metadata" src="clips/t04_Z.wav" data-trial="t04" data-slot="Z"></audio>
+        </div>
       </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s14', 'a', this)">A</button>
-        <button onclick="answer('s14', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s14', '?', this)">听不出</button>
+      <div class="questions">
+        <div class="q-row" data-q="best">
+          <div class="q-label"><span class="q-tag q-best">最佳</span>最自然 / 最好听（最佳）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="worst">
+          <div class="q-label"><span class="q-tag q-worst">最差</span>最生硬 / 撞音明显（最差）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t04" data-field="worst" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="worst" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="worst" data-value="Z" aria-pressed="false">片段 Z</button>
+          </div>
+        </div>
+        <div class="q-row" data-q="human_guess">
+          <div class="q-label"><span class="q-tag q-turing">图灵</span>图灵判断（哪一段最像人类作曲家原曲？）</div>
+          <div class="pills">
+            <button type="button" class="choice-pill" data-trial="t04" data-field="human_guess" data-value="X" aria-pressed="false">片段 X</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="human_guess" data-value="Y" aria-pressed="false">片段 Y</button>
+            <button type="button" class="choice-pill" data-trial="t04" data-field="human_guess" data-value="Z" aria-pressed="false">片段 Z</button>
+            <button type="button" class="choice-pill ghost-pill" data-trial="t04" data-field="human_guess" data-value="?" aria-pressed="false">听不出</button>
+          </div>
+        </div>
       </div>
-      <div class="status muted"></div>
+      <div class="trial-hint" data-role="hint" role="status" aria-live="polite"></div>
     </section>
-    <section class="trial" data-key="s15" data-section="s1">
-      <div class="trial-head">S15 <span class="muted">（ff4_piano_collections-main_theme · 前奏 8.0s + 续写 10.839s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s1_5_R.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s1_5_L.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s15', 'a', this)">A</button>
-        <button onclick="answer('s15', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s15', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
-    <section class="trial" data-key="s16" data-section="s1">
-      <div class="trial-head">S16 <span class="muted">（ff8-lfp · 前奏 8.0s + 续写 11.2s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s1_6_R.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s1_6_L.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s16', 'a', this)">A</button>
-        <button onclick="answer('s16', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s16', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section><h2>从零+骨架 vs 预训练+骨架</h2>
-  <p class="muted">共 6 组。每段 = 最多 8 秒前奏（按整小节边界截取，6.9–8.0 秒不等）
-  + 整数个小节的续写（10.3–12.0 秒）。接缝处不插静音；两侧长度、响度增益完全相同。</p>
-  
-    <section class="trial" data-key="s21" data-section="s2">
-      <div class="trial-head">S21 <span class="muted">（0fithos · 前奏 8.0s + 续写 12.0s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s2_1_R.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s2_1_L.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s21', 'a', this)">A</button>
-        <button onclick="answer('s21', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s21', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
-    <section class="trial" data-key="s22" data-section="s2">
-      <div class="trial-head">S22 <span class="muted">（Eternal_Harvest · 前奏 7.5s + 续写 12.0s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s2_2_L.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s2_2_R.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s22', 'a', this)">A</button>
-        <button onclick="answer('s22', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s22', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
-    <section class="trial" data-key="s23" data-section="s2">
-      <div class="trial-head">S23 <span class="muted">（FF3_Third_Phase_Final_(Piano) · 前奏 8.0s + 续写 11.613s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s2_3_L.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s2_3_R.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s23', 'a', this)">A</button>
-        <button onclick="answer('s23', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s23', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
-    <section class="trial" data-key="s24" data-section="s2">
-      <div class="trial-head">S24 <span class="muted">（ff4-fight1 · 前奏 7.059s + 续写 11.294s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s2_4_R.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s2_4_L.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s24', 'a', this)">A</button>
-        <button onclick="answer('s24', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s24', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
-    <section class="trial" data-key="s25" data-section="s2">
-      <div class="trial-head">S25 <span class="muted">（ff4_piano_collections-main_theme · 前奏 8.0s + 续写 10.839s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s2_5_R.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s2_5_L.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s25', 'a', this)">A</button>
-        <button onclick="answer('s25', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s25', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
-    <section class="trial" data-key="s26" data-section="s2">
-      <div class="trial-head">S26 <span class="muted">（ff8-lfp · 前奏 8.0s + 续写 11.2s）</span></div>
-      <div class="players">
-        <div class="player"><span class="tag">A</span><audio controls preload="none" src="clips/s2_6_L.wav"></audio></div>
-        <div class="player"><span class="tag">B</span><audio controls preload="none" src="clips/s2_6_R.wav"></audio></div>
-      </div>
-      <div class="ask">哪一段接前奏更自然？</div>
-      <div class="choices">
-        <button onclick="answer('s26', 'a', this)">A</button>
-        <button onclick="answer('s26', 'b', this)">B</button>
-        <button class="ghost" onclick="answer('s26', '?', this)">听不出</button>
-      </div>
-      <div class="status muted"></div>
-    </section>
+    </main>
 
-  <h2>结果</h2>
-  <div class="card"><div id="summary" class="muted">答完上面全部题目后显示。</div></div>
-  <div id="reveal" class="hidden">
-    <h2>揭晓</h2>
-    <div class="card"><table class="reveal-table" id="reveal-table"></table></div>
-    <div class="note">
-      <b>可核对信息</b><br>
-      采样参数：temperature=1.0 · top_k=40 · top_p=0.95 · repetition_penalty=1.05 · repetition_window=64 · constrained=True<br>
-      代码哈希：b1b4cff04391<br>
-      每组两个侧面的 checkpoint 哈希与来源见 <code>trials.json</code>。
-    </div>
+    <section class="submit-card" aria-label="提交区域">
+      <div class="progress-head">
+        <span id="progress-text">已完成 0 / 4 题</span>
+        <span class="muted">草稿已自动保存在本地浏览器</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div class="submit-actions">
+        <button id="submit-results" type="button" class="btn-primary" disabled>提交结果</button>
+        <button id="export-json" type="button" class="btn-secondary">导出本地 JSON（备用）</button>
+        <button id="copy-json" type="button" class="btn-secondary">复制 JSON</button>
+      </div>
+      <p id="submit-status" class="status-text" role="status" aria-live="polite">正在连接提交服务…</p>
+      <div id="submit-receipt" class="receipt-box" hidden></div>
+      <div id="export-msg" class="export-msg" role="status" aria-live="polite"></div>
+      <textarea id="result-text" hidden readonly aria-label="结果 JSON 文本，可全选复制"></textarea>
+    </section>
   </div>
-  <div class="card">
-    <button id="submit-results" disabled style="background:#2f6fb3;color:white;min-height:48px;">提交结果</button>
-    <p id="submit-status" class="muted" role="status" aria-live="polite">正在连接提交服务…</p>
-    <details><summary>网络失败时的备用方式</summary>
-    <button onclick="exportJson()">导出逐题结果 JSON</button>
-    <button onclick="shareResults()">分享结果（手机）</button>
-    <button onclick="copyResults()">复制结果</button>
-    <span class="muted" id="saved"></span>
-    <textarea id="result-text" hidden readonly aria-label="结果文本，可全选复制" style="width:100%;height:180px;margin-top:12px;"></textarea>
-    </details>
-  </div>
-</div>
-<script>
-const PAGE = "ab_neutral";
-const BUILD = "5971fd4f23";
-const answers = {};
-const total = document.querySelectorAll('.trial').length;
-const trials = {"s11": {"section": "自由续写 vs 节奏骨架", "name": "0fithos", "a_label": "自由续写", "b_label": "节奏骨架", "a_metrics": {"复调": 3.47, "每小节音数": 17.3, "不协和占比": 0.031, "调内音比例": 0.919}, "b_metrics": {"复调": 2.73, "每小节音数": 7.5, "不协和占比": 0.011, "调内音比例": 0.916}, "a_side": "left", "b_side": "right"}, "s12": {"section": "自由续写 vs 节奏骨架", "name": "Eternal_Harvest", "a_label": "自由续写", "b_label": "节奏骨架", "a_metrics": {"复调": 2.36, "每小节音数": 19.8, "不协和占比": 0.016, "调内音比例": 0.865}, "b_metrics": {"复调": 2.0, "每小节音数": 18.7, "不协和占比": 0.012, "调内音比例": 0.899}, "a_side": "left", "b_side": "right"}, "s13": {"section": "自由续写 vs 节奏骨架", "name": "FF3_Third_Phase_Final_(Piano)", "a_label": "自由续写", "b_label": "节奏骨架", "a_metrics": {"复调": 1.3, "每小节音数": 9.3, "不协和占比": 0.0, "调内音比例": 0.834}, "b_metrics": {"复调": 1.52, "每小节音数": 15.0, "不协和占比": 0.02, "调内音比例": 0.931}, "a_side": "left", "b_side": "right"}, "s14": {"section": "自由续写 vs 节奏骨架", "name": "ff4-fight1", "a_label": "节奏骨架", "b_label": "自由续写", "a_metrics": {"复调": 1.94, "每小节音数": 15.6, "不协和占比": 0.036, "调内音比例": 0.987}, "b_metrics": {"复调": 1.86, "每小节音数": 17.8, "不协和占比": 0.033, "调内音比例": 0.834}, "a_side": "right", "b_side": "left"}, "s15": {"section": "自由续写 vs 节奏骨架", "name": "ff4_piano_collections-main_theme", "a_label": "节奏骨架", "b_label": "自由续写", "a_metrics": {"复调": 1.0, "每小节音数": 7.0, "不协和占比": 0.0, "调内音比例": 0.804}, "b_metrics": {"复调": 1.02, "每小节音数": 6.6, "不协和占比": 0.0, "调内音比例": 0.73}, "a_side": "right", "b_side": "left"}, "s16": {"section": "自由续写 vs 节奏骨架", "name": "ff8-lfp", "a_label": "节奏骨架", "b_label": "自由续写", "a_metrics": {"复调": 1.0, "每小节音数": 1.0, "不协和占比": 0.0, "调内音比例": 0.913}, "b_metrics": {"复调": 1.4, "每小节音数": 9.6, "不协和占比": 0.154, "调内音比例": 0.973}, "a_side": "right", "b_side": "left"}, "s21": {"section": "从零+骨架 vs 预训练+骨架", "name": "0fithos", "a_label": "预训练+骨架", "b_label": "从零+骨架", "a_metrics": {"复调": 2.73, "每小节音数": 7.5, "不协和占比": 0.011, "调内音比例": 0.916}, "b_metrics": {"复调": 2.73, "每小节音数": 7.5, "不协和占比": 0.065, "调内音比例": 0.836}, "a_side": "right", "b_side": "left"}, "s22": {"section": "从零+骨架 vs 预训练+骨架", "name": "Eternal_Harvest", "a_label": "从零+骨架", "b_label": "预训练+骨架", "a_metrics": {"复调": 2.0, "每小节音数": 18.7, "不协和占比": 0.024, "调内音比例": 0.875}, "b_metrics": {"复调": 2.0, "每小节音数": 18.7, "不协和占比": 0.012, "调内音比例": 0.899}, "a_side": "left", "b_side": "right"}, "s23": {"section": "从零+骨架 vs 预训练+骨架", "name": "FF3_Third_Phase_Final_(Piano)", "a_label": "从零+骨架", "b_label": "预训练+骨架", "a_metrics": {"复调": 1.52, "每小节音数": 15.0, "不协和占比": 0.118, "调内音比例": 0.698}, "b_metrics": {"复调": 1.52, "每小节音数": 15.0, "不协和占比": 0.02, "调内音比例": 0.931}, "a_side": "left", "b_side": "right"}, "s24": {"section": "从零+骨架 vs 预训练+骨架", "name": "ff4-fight1", "a_label": "预训练+骨架", "b_label": "从零+骨架", "a_metrics": {"复调": 1.94, "每小节音数": 15.6, "不协和占比": 0.036, "调内音比例": 0.987}, "b_metrics": {"复调": 1.94, "每小节音数": 15.6, "不协和占比": 0.134, "调内音比例": 0.854}, "a_side": "right", "b_side": "left"}, "s25": {"section": "从零+骨架 vs 预训练+骨架", "name": "ff4_piano_collections-main_theme", "a_label": "预训练+骨架", "b_label": "从零+骨架", "a_metrics": {"复调": 1.0, "每小节音数": 7.0, "不协和占比": 0.0, "调内音比例": 0.804}, "b_metrics": {"复调": 1.0, "每小节音数": 7.0, "不协和占比": 0.0, "调内音比例": 0.893}, "a_side": "right", "b_side": "left"}, "s26": {"section": "从零+骨架 vs 预训练+骨架", "name": "ff8-lfp", "a_label": "从零+骨架", "b_label": "预训练+骨架", "a_metrics": {"复调": 1.0, "每小节音数": 1.0, "不协和占比": 0.0, "调内音比例": 0.935}, "b_metrics": {"复调": 1.0, "每小节音数": 1.0, "不协和占比": 0.0, "调内音比例": 0.913}, "a_side": "left", "b_side": "right"}};
 
-function load() {
-  try {
-    const raw = localStorage.getItem(PAGE + ':' + BUILD + ':' + location.pathname);
-    if (!raw) return;
-    const saved = JSON.parse(raw);
-    for (const [key, value] of Object.entries(saved)) {
-      answers[key] = value;
-      const section = document.querySelector(`.trial[data-key="${key}"]`);
-      if (!section) continue;
-      section.querySelectorAll('.choices button').forEach(b => {
-        b.disabled = true;
-        if (b.textContent === value.choice_label) b.classList.add('picked');
+  <script>
+    const PAGE = "v5_bws";
+    const PROTOCOL = "3-track-bws-turing";
+    const BUILD = "v5-bws-63e9eb0b";
+    const TRIALS = [{"trial": "t01", "index": 1, "piece": "ff4-fight1", "seam_sec": 7.06, "clip_sec": 18.35}, {"trial": "t02", "index": 2, "piece": "ff8-lfp", "seam_sec": 8.0, "clip_sec": 19.2}, {"trial": "t03", "index": 3, "piece": "FF3_Third_Phase_Final_(Piano)", "seam_sec": 9.68, "clip_sec": 21.29}, {"trial": "t04", "index": 4, "piece": "waltz_de_choco", "seam_sec": 8.47, "clip_sec": 20.12}];
+    const VALID_SLOTS = ['X', 'Y', 'Z'];
+    const VALID_TURING = ['X', 'Y', 'Z', '?'];
+    const DRAFT_KEY = PAGE + ':draft:' + BUILD + ':' + location.pathname;
+
+    const answers = {};
+    for (const t of TRIALS) {
+      answers[t.trial] = { best: null, worst: null, human_guess: null, answered_at: null };
+    }
+
+    function isTrialComplete(ans) {
+      return Boolean(
+        ans &&
+        VALID_SLOTS.includes(ans.best) &&
+        VALID_SLOTS.includes(ans.worst) &&
+        ans.best !== ans.worst &&
+        VALID_TURING.includes(ans.human_guess)
+      );
+    }
+
+    function saveDraft() {
+      try {
+        const payload = {
+          listener: document.getElementById('listener').value || '',
+          answers: answers,
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.listener === 'string') {
+          document.getElementById('listener').value = parsed.listener;
+        }
+        if (parsed && parsed.answers && typeof parsed.answers === 'object') {
+          for (const t of TRIALS) {
+            const saved = parsed.answers[t.trial];
+            if (!saved || typeof saved !== 'object') continue;
+            const best = VALID_SLOTS.includes(saved.best) ? saved.best : null;
+            let worst = VALID_SLOTS.includes(saved.worst) ? saved.worst : null;
+            if (best && worst && best === worst) worst = null;
+            const human = VALID_TURING.includes(saved.human_guess) ? saved.human_guess : null;
+            answers[t.trial] = {
+              best: best,
+              worst: worst,
+              human_guess: human,
+              answered_at: typeof saved.answered_at === 'string' ? saved.answered_at : null,
+            };
+          }
+        }
+      } catch (e) {}
+    }
+
+    function renderTrial(tid, hintText) {
+      const section = document.querySelector('.trial[data-trial="' + tid + '"]');
+      if (!section) return;
+      const ans = answers[tid];
+      section.querySelectorAll('.choice-pill').forEach(btn => {
+        const field = btn.dataset.field;
+        const val = btn.dataset.value;
+        const picked = ans[field] === val;
+        btn.classList.toggle('is-picked', picked);
+        btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
+        const oppositeConflict =
+          (field === 'best' && ans.worst === val) ||
+          (field === 'worst' && ans.best === val);
+        btn.classList.toggle('is-opposite', oppositeConflict);
+        if (oppositeConflict) {
+          btn.title = field === 'best'
+            ? '当前已选为「最差」，点击将改选为「最佳」并清除冲突项'
+            : '当前已选为「最佳」，点击将改选为「最差」并清除冲突项';
+        } else {
+          btn.removeAttribute('title');
+        }
       });
-      setStatus(section, value.choice_label);
+      const done = isTrialComplete(ans);
+      section.classList.toggle('is-complete', done);
+      const badge = section.querySelector('[data-role="badge"]');
+      if (badge) badge.textContent = done ? '已完成 ✓' : '未完成';
+      const hintEl = section.querySelector('[data-role="hint"]');
+      if (hintEl && typeof hintText === 'string') {
+        hintEl.textContent = hintText;
+      }
     }
-    update();
-  } catch (e) {}
-}
 
-function setStatus(section, label) {
-  const el = section.querySelector('.status');
-  el.textContent = label === '?' ? '已记录：听不出' : ('已记录：选 ' + label);
-}
-
-function answer(key, choice, btn) {
-  const section = document.querySelector(`.trial[data-key="${key}"]`);
-  section.querySelectorAll('.choices button').forEach(b => { b.disabled = true; b.classList.remove('picked'); });
-  btn.classList.add('picked');
-  answers[key] = { choice: choice, choice_label: choice === '?' ? '?' : choice.toUpperCase(), at: new Date().toISOString() };
-  setStatus(section, answers[key].choice_label);
-  persist();
-  update();
-}
-
-function persist() {
-  try { localStorage.setItem(PAGE + ':' + BUILD + ':' + location.pathname, JSON.stringify(answers)); } catch (e) {}
-}
-
-function tally(sectionKeys) {
-  let a = 0, b = 0, tie = 0;
-  for (const key of sectionKeys) {
-    const value = answers[key];
-    if (!value) continue;
-    if (value.choice === '?') tie++; else if (value.choice === 'a') a++; else b++;
-  }
-  return { a, b, tie, n: a + b + tie };
-}
-
-function update() {
-  const el = document.getElementById('summary');
-  const done = Object.keys(answers).length;
-  if (done < total) {
-    el.innerHTML = `已完成 ${done} / ${total} 组。`;
-    document.getElementById('reveal').classList.add('hidden');
-    return;
-  }
-  const order = [...document.querySelectorAll('.trial')].map(t => t.dataset.key);
-  const bySection = {};
-  const sectionOf = {};
-  for (const key of order) {
-    const name = trials[key].section;
-    sectionOf[key] = name;
-    (bySection[name] = bySection[name] || []).push(key);
-  }
-  el.innerHTML = Object.entries(bySection).map(([name, keys]) => {
-    const t = tally(keys);
-    return `<div class="score">${name}：A ${t.a} · B ${t.b} · 听不出 ${t.tie}（共 ${t.n}）</div>`;
-  }).join('') + '<p class="muted">偏好题没有正确答案，这里只统计分布；换成方法名见下方「揭晓」。</p>';
-
-  const rows = Object.entries(trials).map(([key, info]) => {
-    const value = answers[key];
-    const pick = value ? value.choice_label : '-';
-    let picked = '-';
-    if (pick === 'A') picked = info.a_label;
-    else if (pick === 'B') picked = info.b_label;
-    else if (pick === '?') picked = '听不出';
-    return `<tr><td>${key.toUpperCase()}</td><td>${info.name}</td><td>A: ${info.a_label}</td><td>B: ${info.b_label}</td><td>${picked}</td></tr>`;
-  }).join('');
-  document.getElementById('reveal-table').innerHTML =
-    '<tr><th>题号</th><th>曲目</th><th>A</th><th>B</th><th>你的选择</th></tr>' + rows;
-  document.getElementById('reveal').classList.remove('hidden');
-}
-
-function resultData() {
-  const rows = Object.entries(trials).map(([key, info]) => {
-    const value = answers[key] || {};
-    let picked = null;
-    if (value.choice === 'a') picked = info.a_label;
-    else if (value.choice === 'b') picked = info.b_label;
-    else if (value.choice === '?') picked = '听不出';
-    return {
-      trial: key, piece: info.name, section: info.section,
-      choice: value.choice || null, picked_label: picked,
-      a_label: info.a_label, b_label: info.b_label,
-      a_side: info.a_side, b_side: info.b_side,
-      answered_at: value.at || null,
-    };
-  });
-  const listener = (document.getElementById('listener').value || '').trim();
-  return {page: PAGE, build: BUILD, listener: listener, exported_at: new Date().toISOString(), trials: rows};
-}
-
-function resultFilename(data) {
-  return 'ab_results' + (data.listener ? '_' + data.listener.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_') : '') + '.json';
-}
-
-function exportJson() {
-  const data = resultData();
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = resultFilename(data);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-  document.getElementById('saved').textContent = '已导出，请把文件发回组织者。';
-}
-
-async function copyResults() {
-  const text = JSON.stringify(resultData(), null, 2);
-  try {
-    await navigator.clipboard.writeText(text);
-    document.getElementById('saved').textContent = '已复制，请粘贴发回组织者。';
-  } catch (error) {
-    const area = document.getElementById('result-text');
-    area.hidden = false;
-    area.value = text;
-    area.focus();
-    area.select();
-    document.getElementById('saved').textContent = '请长按下方文本全选复制，再发回组织者。';
-  }
-}
-
-async function shareResults() {
-  const data = resultData();
-  const file = new File([JSON.stringify(data, null, 2)], resultFilename(data), {type:'application/json'});
-  try {
-    if (navigator.canShare && navigator.canShare({files:[file]})) {
-      await navigator.share({files:[file], title:'音乐试听结果'});
-    } else if (navigator.share) {
-      await navigator.share({title:'音乐试听结果', text:JSON.stringify(data, null, 2)});
-    } else {
-      await copyResults();
-      return;
+    function updateProgress() {
+      const done = TRIALS.filter(t => isTrialComplete(answers[t.trial])).length;
+      const total = TRIALS.length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = '已完成 ' + done + ' / ' + total + ' 题';
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.dispatchEvent(new Event('bws-change'));
     }
-    document.getElementById('saved').textContent = '已调用分享面板；请确认已发送给组织者。';
-  } catch (error) {
-    if (error.name !== 'AbortError') await copyResults();
-  }
-}
 
-document.querySelectorAll('audio').forEach(player => {
-  player.addEventListener('play', () => {
-    document.querySelectorAll('audio').forEach(other => { if (other !== player) other.pause(); });
-  });
-});
-load();
-</script><script src="submission.js" defer></script></body></html>
+    function pickChoice(tid, field, val) {
+      if (document.body.classList.contains('is-submitted')) return;
+      const ans = answers[tid];
+      if (!ans) return;
+      let hint = '';
+      if (field === 'best') {
+        ans.best = val;
+        if (ans.worst === val) {
+          ans.worst = null;
+          hint = '最佳与最差不能为同一片段：已自动清除「最差」中的片段 ' + val + '，请重新选择最差片段。';
+        }
+      } else if (field === 'worst') {
+        ans.worst = val;
+        if (ans.best === val) {
+          ans.best = null;
+          hint = '最佳与最差不能为同一片段：已自动清除「最佳」中的片段 ' + val + '，请重新选择最佳片段。';
+        }
+      } else if (field === 'human_guess') {
+        ans.human_guess = val;
+      }
+      ans.answered_at = new Date().toISOString();
+      renderTrial(tid, hint);
+      saveDraft();
+      updateProgress();
+    }
+
+    function resultData() {
+      const listener = (document.getElementById('listener').value || '').trim();
+      const rows = TRIALS.map(t => {
+        const ans = answers[t.trial] || {};
+        return {
+          trial: t.trial,
+          piece: t.piece,
+          best: ans.best || null,
+          worst: ans.worst || null,
+          human_guess: ans.human_guess || null,
+          answered_at: ans.answered_at || null,
+        };
+      });
+      return {
+        page: PAGE,
+        protocol: PROTOCOL,
+        build: BUILD,
+        listener: listener,
+        exported_at: new Date().toISOString(),
+        trials: rows,
+      };
+    }
+
+    function exportFilename(data) {
+      const safe = (data.listener || '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 32);
+      return 'v5_bws_results' + (safe ? '_' + safe : '') + '.json';
+    }
+
+    function exportJson() {
+      const data = resultData();
+      const text = JSON.stringify(data, null, 2);
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = exportFilename(data);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      document.getElementById('export-msg').textContent = '已导出本地 JSON 文件，如在线提交受限请将该文件发回组织者。';
+    }
+
+    async function copyJson() {
+      const text = JSON.stringify(resultData(), null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('export-msg').textContent = '已复制结果 JSON，可直接粘贴发送给组织者。';
+      } catch (e) {
+        const area = document.getElementById('result-text');
+        area.hidden = false;
+        area.value = text;
+        area.focus();
+        area.select();
+        document.getElementById('export-msg').textContent = '浏览器限制自动复制，请全选下方文本框内容复制发回组织者。';
+      }
+    }
+
+    // Wire choice pills
+    document.querySelectorAll('.choice-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pickChoice(btn.dataset.trial, btn.dataset.field, btn.dataset.value);
+      });
+    });
+
+    // Wire audio mutual pause & playing highlight
+    const allAudios = Array.from(document.querySelectorAll('audio'));
+    allAudios.forEach(player => {
+      const card = player.closest('.player');
+      player.addEventListener('play', () => {
+        allAudios.forEach(other => {
+          if (other !== player && !other.paused) other.pause();
+        });
+        if (card) card.classList.add('is-playing');
+      });
+      player.addEventListener('pause', () => {
+        if (card) card.classList.remove('is-playing');
+      });
+      player.addEventListener('ended', () => {
+        if (card) card.classList.remove('is-playing');
+      });
+    });
+
+    // Wire "从接缝处听" jump-and-play buttons
+    document.querySelectorAll('.seam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.trial;
+        const slot = btn.dataset.slot;
+        const seamSec = parseFloat(btn.dataset.seam || '0');
+        const target = Math.max(0, seamSec - 1.5);
+        const audio = document.querySelector('audio[data-trial="' + tid + '"][data-slot="' + slot + '"]');
+        if (!audio) return;
+        allAudios.forEach(other => {
+          if (other !== audio && !other.paused) other.pause();
+        });
+        const seekAndPlay = () => {
+          try {
+            audio.currentTime = target;
+          } catch (e) {}
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+          }
+        };
+        if (audio.readyState >= 1) {
+          seekAndPlay();
+        } else {
+          audio.addEventListener('loadedmetadata', seekAndPlay, { once: true });
+          audio.load();
+        }
+      });
+    });
+
+    document.getElementById('listener').addEventListener('input', saveDraft);
+    document.getElementById('export-json').addEventListener('click', exportJson);
+    document.getElementById('copy-json').addEventListener('click', copyJson);
+
+    loadDraft();
+    for (const t of TRIALS) {
+      renderTrial(t.trial, '');
+    }
+    updateProgress();
+  </script>
+  <script src="submission.js" defer></script>
+</body>
+</html>

@@ -1,6 +1,9 @@
 {
- "build_id": "5971fd4f23",
- "trials": 12,
- "sample_rate": 22050,
- "limit": 6
+  "build": "v5-bws-63e9eb0b",
+  "build_id": "v5-bws-63e9eb0b",
+  "page": "v5_bws",
+  "protocol": "3-track-bws-turing",
+  "trials": 4,
+  "tracks_per_trial": 3,
+  "sample_rate": 22050
 }
