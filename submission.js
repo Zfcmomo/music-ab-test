@@ -122,6 +122,8 @@
         receiptBox.hidden = false;
         receiptBox.innerHTML = '提交回执编号：<code>' + sid.slice(0, 8) + '</code>' +
           ' <span class="muted">（完整 ID：' + sid + '）</span>';
+        // 提交后揭晓每题的真实对应关系（由 index.html 提供）
+        if (typeof window.bwsReveal === 'function') window.bwsReveal(sid);
       }
     } else {
       if (receiptBox) receiptBox.hidden = true;

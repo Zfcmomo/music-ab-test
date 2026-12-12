@@ -1324,6 +1324,44 @@
     });
 
     const audioByKey = new Map(allAudios.map(a => [a.dataset.clipKey, a]));
+
+    // —— 提交后揭晓：每题 X/Y/Z 的真实身份 ——
+    // 说明：为保证盲听，这段映射只在「已提交」状态下渲染；页面源码里是 base64 编码，
+    // 只挡住随手查看源码，不是防作弊机制（有心人仍可解码）。
+    const ANSWER_SLOTS = JSON.parse(atob(
+      'W3siaW5kZXgiOjEsInBpZWNlIjoiZmY0LWZpZ2h0MSIsInNsb3RzIjp7IlgiOiJodW1hbl9yZWYiLCJZIjoic2NyYXRjaF90MThfYXVnNiIsIloiOiJmdF9wb3A5MDlfdDE4X2F1ZzYifX0seyJpbmRleCI6MiwicGllY2UiOiJ3YWx0el9kZV9jaG9jbyIsInNsb3RzIjp7IlgiOiJzY3JhdGNoX3QxOF9hdWc2IiwiWSI6ImZ0X3BvcDkwOV90MThfYXVnNiIsIloiOiJodW1hbl9yZWYifX0seyJpbmRleCI6MywicGllY2UiOiJmZjgtbGZwIiwic2xvdHMiOnsiWCI6InNjcmF0Y2hfdDE4X2F1ZzYiLCJZIjoiaHVtYW5fcmVmIiwiWiI6ImZ0X3BvcDkwOV90MThfYXVnNiJ9fSx7ImluZGV4Ijo0LCJwaWVjZSI6InNhbmR5Iiwic2xvdHMiOnsiWCI6Imh1bWFuX3JlZiIsIlkiOiJzY3JhdGNoX3QxOF9hdWc2IiwiWiI6ImZ0X3BvcDkwOV90MThfYXVnNiJ9fV0='
+    ));
+    const SLOT_ROLE = {
+      human_ref: '原曲（人类参考）',
+      scratch_t18_aug6: '基线（从零训练）',
+      ft_pop909_t18_aug6: '微调（预训练+微调）',
+    };
+
+    window.bwsReveal = function () {
+      const box = document.getElementById('submit-receipt');
+      if (!box || document.getElementById('answer-reveal')) return;
+      const cell = v => '<td style="padding:6px 10px;border-bottom:1px solid #e6e6e6">' + v + '</td>';
+      let rows = '';
+      ANSWER_SLOTS.forEach(t => {
+        rows += '<tr>' + cell(t.index) + cell(t.piece) +
+          ['X', 'Y', 'Z'].map(s => cell(SLOT_ROLE[t.slots[s]] || t.slots[s])).join('') + '</tr>';
+      });
+      const html =
+        '<div id="answer-reveal" style="margin-top:14px;padding:12px 14px;background:#fafafa;' +
+        'border:1px solid #e6e6e6;border-radius:8px">' +
+        '<div style="font-weight:600;margin-bottom:8px">本页三轨的真实对应关系</div>' +
+        '<table style="border-collapse:collapse;font-size:13px"><thead><tr style="background:#f0f0f0">' +
+        '<th style="padding:6px 10px;text-align:left">题</th>' +
+        '<th style="padding:6px 10px;text-align:left">曲目</th>' +
+        '<th style="padding:6px 10px;text-align:left">X</th>' +
+        '<th style="padding:6px 10px;text-align:left">Y</th>' +
+        '<th style="padding:6px 10px;text-align:left">Z</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table>' +
+        '<div style="margin-top:8px;font-size:12px;color:#666">' +
+        '「原曲」是人类参考（原始 MIDI 续写段）；「基线」是从零训练的模型；' +
+        '「微调」是经 POP909 预训练后再微调的模型。感谢你的参与！</div></div>';
+      box.insertAdjacentHTML('afterend', html);
+    };
     // 流式播放不再有“待加载/已就绪”缓存态，隐藏旧的缓存状态徽标
     document.querySelectorAll('[data-role="clip-status"]').forEach(b => { b.hidden = true; });
 
