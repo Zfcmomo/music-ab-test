@@ -15,9 +15,9 @@
       "seam_sec": 9.29,
       "clip_sec": 21.68,
       "clips": {
-        "X": "clips/t01_X.wav",
-        "Y": "clips/t01_Y.wav",
-        "Z": "clips/t01_Z.wav"
+        "X": "clips/t01_X.mp3",
+        "Y": "clips/t01_Y.mp3",
+        "Z": "clips/t01_Z.mp3"
       }
     },
     {
@@ -27,9 +27,9 @@
       "seam_sec": 8.47,
       "clip_sec": 21.18,
       "clips": {
-        "X": "clips/t02_X.wav",
-        "Y": "clips/t02_Y.wav",
-        "Z": "clips/t02_Z.wav"
+        "X": "clips/t02_X.mp3",
+        "Y": "clips/t02_Y.mp3",
+        "Z": "clips/t02_Z.mp3"
       }
     },
     {
@@ -39,9 +39,9 @@
       "seam_sec": 8.0,
       "clip_sec": 20.8,
       "clips": {
-        "X": "clips/t03_X.wav",
-        "Y": "clips/t03_Y.wav",
-        "Z": "clips/t03_Z.wav"
+        "X": "clips/t03_X.mp3",
+        "Y": "clips/t03_Y.mp3",
+        "Z": "clips/t03_Z.mp3"
       }
     },
     {
@@ -51,9 +51,9 @@
       "seam_sec": 9.0,
       "clip_sec": 22.0,
       "clips": {
-        "X": "clips/t04_X.wav",
-        "Y": "clips/t04_Y.wav",
-        "Z": "clips/t04_Z.wav"
+        "X": "clips/t04_X.mp3",
+        "Y": "clips/t04_Y.mp3",
+        "Z": "clips/t04_Z.mp3"
       }
     }
   ]
