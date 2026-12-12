@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 钢琴续写匿名盲听测评（v5 三轨对比）</title>
+<title>AI 钢琴续写匿名盲听测评</title>
   <style>
     :root {
       --bg: #fcfbf9;
@@ -514,16 +514,11 @@
   <div class="wrap">
     <header class="hero">
       <div class="hero-top">
-        <h1>AI 钢琴续写匿名盲听测评（v5 三轨对比）</h1>
-        <span class="build-tag">v5-eval-a53d1960</span>
+        <h1>AI 钢琴续写匿名盲听测评</h1>
       </div>
       <p class="lead">
-        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同。只需回答两个轻松问题：<strong>① 哪些片段听起来比较自然（可多选）</strong>，以及 <strong>② 哪一段整体最好听（单选）</strong>。预计耗时 <strong>2–3 分钟</strong>。
+        每题提供同一首钢琴曲的 <strong>3 段等响匿名续写（X / Y / Z）</strong>，前奏完全相同。只需回答两个轻松问题：<strong>① 哪些片段听起来比较自然（可多选）</strong>，以及 <strong>② 你最喜欢哪一段（单选）</strong>。建议佩戴耳机，预计耗时 <strong>约 5 分钟</strong>；四题都选好答案后点「提交结果」即可。
       </p>
-      <p class="sub-note">
-        建议佩戴耳机，手机请用 Safari、Edge 或 Chrome 打开。音频采用<strong>流式加载</strong>：点击「播放」或「从接缝处听」即刻开始出声，边下边播，未点击的片段不会消耗流量。作答自动暂存于本地浏览器；本页面不展示任何答案或方法标签，请勿填写真实姓名或手机号等个人信息。
-      </p>
-      <p class="sub-note muted">流式播放：无需等待整段下载，点击即可试听；如需对比接缝，可直接用「从接缝处听」跳转。</p>
       <div class="listener-bar">
         <label for="listener">听者代号（可选）</label>
         <input id="listener" type="text" maxlength="32" placeholder="例如：同学A / 听者01">
@@ -587,7 +582,7 @@
           </div>
         </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，你最喜欢哪一段？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t01" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
@@ -652,7 +647,7 @@
           </div>
         </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，你最喜欢哪一段？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t02" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
@@ -717,7 +712,7 @@
           </div>
         </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，你最喜欢哪一段？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t03" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
@@ -782,7 +777,7 @@
           </div>
         </div>
         <div class="q-row" data-q="best">
-          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，哪一段整体最好听 / 最自然？（单选）</div>
+          <div class="q-label"><span class="q-tag q-best">单选</span>如果只能选一个，你最喜欢哪一段？（单选）</div>
           <div class="pills">
             <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="X" aria-pressed="false">片段 X</button>
             <button type="button" class="choice-pill" data-trial="t04" data-field="best" data-value="Y" aria-pressed="false">片段 Y</button>
@@ -807,9 +802,17 @@
         <button id="export-json" type="button" class="btn-secondary">导出本地 JSON（备用）</button>
         <button id="copy-json" type="button" class="btn-secondary">复制 JSON</button>
       </div>
+      <p class="muted" style="margin:6px 0 10px;font-size:12px">正常情况下无需点击上面两个 JSON 按钮；提交成功后本页会显示回执编号。</p>
       <p id="submit-status" class="status-text" role="status" aria-live="polite">正在连接提交服务…</p>
       <div id="submit-receipt" class="receipt-box" hidden></div>
       <div id="export-msg" class="export-msg" role="status" aria-live="polite"></div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e6e6e6">
+        <label for="listener-note" style="display:block;font-weight:600;margin-bottom:6px">听者备注（可选）</label>
+        <textarea id="listener-note" rows="3" maxlength="600"
+          style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d8d8d8;border-radius:8px;font:inherit;resize:vertical"
+          placeholder="例如：用手机外放听的 / 某一题几乎听不出差别 / 觉得哪里不自然"></textarea>
+        <div class="muted" style="font-size:12px;margin-top:4px">会随结果一起提交，帮助组织者理解你的判断。</div>
+      </div>
       <textarea id="result-text" hidden readonly aria-label="结果 JSON 文本，可全选复制"></textarea>
     </section>
   </div>
@@ -848,6 +851,7 @@
       try {
         const payload = {
           listener: document.getElementById('listener').value || '',
+          note: (document.getElementById('listener-note') || {}).value || '',
           answers: answers,
         };
         localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
@@ -861,6 +865,9 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed.listener === 'string') {
           document.getElementById('listener').value = parsed.listener;
+        }
+        if (parsed && typeof parsed.note === 'string' && document.getElementById('listener-note')) {
+          document.getElementById('listener-note').value = parsed.note;
         }
         if (parsed && parsed.answers && typeof parsed.answers === 'object') {
           for (const t of TRIALS) {
@@ -973,6 +980,7 @@
         protocol: PROTOCOL,
         build: BUILD,
         listener: listener,
+        note: ((document.getElementById('listener-note') || {}).value || '').trim().slice(0, 600),
         exported_at: new Date().toISOString(),
         trials: rows,
       };
@@ -1451,6 +1459,8 @@
     }
 
     document.getElementById('listener').addEventListener('input', saveDraft);
+    const noteEl = document.getElementById('listener-note');
+    if (noteEl) noteEl.addEventListener('input', saveDraft);
     document.getElementById('export-json').addEventListener('click', exportJson);
     document.getElementById('copy-json').addEventListener('click', copyJson);
 
